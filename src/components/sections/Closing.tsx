@@ -77,12 +77,12 @@ export const Closing: React.FC<ClosingProps> = ({ data }) => {
             transition: 'opacity 0.8s ease 0.2s, transform 0.8s ease 0.2s',
           }}
         >
-          <h1
+          <h2
             className="text-h1 mb-6"
             style={{ color: 'var(--ink)', maxWidth: '600px', margin: '0 auto 1.5rem' }}
           >
             {data.h1}
-          </h1>
+          </h2>
           <p
             className="text-body-lg prose-constrained mb-8 mx-auto"
             style={{ color: 'var(--ink)', maxWidth: '52ch' }}

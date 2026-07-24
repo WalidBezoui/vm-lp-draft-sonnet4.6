@@ -47,7 +47,7 @@ export const Compliance: React.FC<ComplianceProps> = ({ data }) => {
 
           {/* Left side — H1 + clauses (3 of 5 cols) */}
           <div className="lg:col-span-3">
-            <h1
+            <h2
               className="text-h1 mb-12"
               style={{
                 color: 'var(--ink)',
@@ -57,7 +57,7 @@ export const Compliance: React.FC<ComplianceProps> = ({ data }) => {
               }}
             >
               {data.h1}
-            </h1>
+            </h2>
 
             <div className="space-y-0">
               {data.clauses.map((clause, i) => (
@@ -94,7 +94,7 @@ export const Compliance: React.FC<ComplianceProps> = ({ data }) => {
           </div>
 
           {/* Right side — generous whitespace (2 of 5 cols) — no illustration */}
-          <div className="lg:col-span-2 hidden lg:flex items-center justify-center">
+          <div className="lg:col-span-2 hidden lg:flex items-center justify-center" style={{ overflow: 'hidden', minWidth: 0 }}>
             {/* Typography-only accent — confidence without decoration */}
             <div
               style={{
@@ -107,7 +107,7 @@ export const Compliance: React.FC<ComplianceProps> = ({ data }) => {
               <div
                 style={{
                   fontFamily: 'JetBrains Mono, monospace',
-                  fontSize: 'clamp(4rem, 8vw, 8rem)',
+                  fontSize: 'clamp(4rem, 7vw, 7rem)',
                   fontWeight: 400,
                   color: 'var(--ink)',
                   lineHeight: 1,

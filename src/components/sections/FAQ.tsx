@@ -8,6 +8,8 @@ interface FAQItem {
 
 interface FAQProps {
   data: {
+    kicker: string;
+    h1: string;
     items: FAQItem[];
   };
 }
@@ -95,7 +97,7 @@ export const FAQ: React.FC<FAQProps> = ({ data }) => {
       style={{ backgroundColor: 'var(--warm-2)' }}
     >
       <div className="max-w-[780px] mx-auto px-6">
-        <div className="text-kicker mb-8">FAQ</div>
+        <div className="text-kicker mb-8">{data.kicker}</div>
 
         <h2
           className="text-h2 mb-12"
@@ -106,7 +108,7 @@ export const FAQ: React.FC<FAQProps> = ({ data }) => {
             transition: 'opacity 0.6s ease, transform 0.6s ease',
           }}
         >
-          Questions worth asking.
+          {data.h1}
         </h2>
 
         <div

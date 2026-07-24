@@ -76,7 +76,7 @@ export const Footer: React.FC<FooterProps> = ({ data }) => {
               <a
                 href={`mailto:${data.contact}`}
                 className="text-mono"
-                style={{ color: 'var(--forest)', fontSize: '0.7rem', textDecoration: 'none', display: 'block' }}
+                style={{ color: 'var(--forest-text)', fontSize: '0.7rem', textDecoration: 'none', display: 'block' }}
               >
                 {data.contact}
               </a>

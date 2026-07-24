@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 // Global components
 import { Nav } from './components/global/Nav';
@@ -28,6 +30,8 @@ import fr from './locales/fr.json';
 
 type Lang = 'en' | 'fr';
 type LocaleData = typeof en;
+
+gsap.registerPlugin(ScrollTrigger);
 
 const locales: Record<Lang, LocaleData> = { en, fr };
 
@@ -72,11 +76,25 @@ function App() {
     document.documentElement.lang = lang;
   }, [lang]);
 
+  // Swapping locales re-flows every section, which invalidates the pin
+  // measurements ScrollTrigger cached at mount. Without this the hero and
+  // mechanism pins jump or unpin early after a language switch.
+  useEffect(() => {
+    const id = requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => cancelAnimationFrame(id);
+  }, [lang]);
+
+  // Fonts land after first paint and shift layout; re-measure once ready.
+  useEffect(() => {
+    let cancelled = false;
+    document.fonts?.ready.then(() => {
+      if (!cancelled) ScrollTrigger.refresh();
+    }).catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
+
   return (
-    <div
-      lang={lang}
-      style={{ position: 'relative', overflowX: 'hidden' }}
-    >
+    <div lang={lang} className="app-shell">
       {/* Scroll progress line — single 2px forest line at top */}
       <ScrollProgressLine />
 

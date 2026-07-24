@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { VerificationSeal } from '../core/VerificationSeal';
 
 interface NavProps {
@@ -9,45 +9,45 @@ interface NavProps {
 
 export const Nav: React.FC<NavProps> = ({ lang, onLangToggle, t }) => {
   const [solid, setSolid] = useState(false);
-  const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    let raf = 0;
     const handleScroll = () => {
-      setSolid(window.scrollY > 80);
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        setSolid(window.scrollY > 80);
+      });
     };
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, []);
 
   return (
     <nav
-      ref={navRef}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${solid ? 'nav-solid' : ''}`}
-      style={{
-        padding: '0 1.5rem',
-        height: '64px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-      }}
+      className={`site-nav ${solid ? 'nav-solid' : ''}`}
       aria-label="Main navigation"
     >
       {/* Logo */}
       <a
         href="#hero"
-        className="flex items-center gap-2.5 text-decoration-none"
-        style={{ textDecoration: 'none' }}
+        className="flex items-center gap-2.5"
+        style={{ textDecoration: 'none', minWidth: 0 }}
         aria-label="VibeMatch — home"
       >
         <VerificationSeal size={28} state="verified" />
         <span
-          className="font-outfit"
           style={{
             fontFamily: 'Outfit, system-ui, sans-serif',
             fontWeight: 600,
             fontSize: '1rem',
             color: 'var(--ink)',
             letterSpacing: '-0.01em',
+            whiteSpace: 'nowrap',
           }}
         >
           VibeMatch
@@ -65,7 +65,11 @@ export const Nav: React.FC<NavProps> = ({ lang, onLangToggle, t }) => {
           {t('nav.lang')}
         </button>
 
-        <a href="#closing" className="btn-primary hidden sm:inline-flex">
+        {/*
+          Desktop only (lg+). Below 1024px the bottom sticky bar owns the CTA,
+          so showing it here too would duplicate the same action on screen.
+        */}
+        <a href="#closing" className="btn-primary nav-cta">
           {t('nav.cta')}
         </a>
       </div>

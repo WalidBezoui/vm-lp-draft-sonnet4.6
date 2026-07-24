@@ -20,23 +20,57 @@ export const ProofDrawer: React.FC<ProofDrawerProps> = ({
   sourceUrl,
 }) => {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
 
+  // Lock the page, move focus in, and restore it to the trigger on close.
   useEffect(() => {
-    if (open) {
-      document.body.style.overflow = 'hidden';
-      setTimeout(() => closeRef.current?.focus(), 50);
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => { document.body.style.overflow = ''; };
+    if (!open) return;
+
+    returnFocusRef.current = document.activeElement as HTMLElement | null;
+    const prevOverflow = document.body.style.overflow;
+    // Compensate for the vanishing scrollbar so the page doesn't jump.
+    const gap = window.innerWidth - document.documentElement.clientWidth;
+    const prevPad = document.body.style.paddingRight;
+    document.body.style.overflow = 'hidden';
+    if (gap > 0) document.body.style.paddingRight = `${gap}px`;
+
+    const id = window.setTimeout(() => closeRef.current?.focus(), 50);
+
+    return () => {
+      window.clearTimeout(id);
+      document.body.style.overflow = prevOverflow;
+      document.body.style.paddingRight = prevPad;
+      returnFocusRef.current?.focus?.();
+    };
   }, [open]);
 
+  // Escape to dismiss + focus trap while the dialog is open.
   useEffect(() => {
+    if (!open) return;
+
     const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && open) onClose();
+      if (e.key === 'Escape') { onClose(); return; }
+      if (e.key !== 'Tab') return;
+
+      const panel = panelRef.current;
+      if (!panel) return;
+      const focusables = panel.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault(); last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault(); first.focus();
+      }
     };
-    window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
+
+    document.addEventListener('keydown', handler);
+    return () => document.removeEventListener('keydown', handler);
   }, [open, onClose]);
 
   return (
@@ -48,12 +82,18 @@ export const ProofDrawer: React.FC<ProofDrawerProps> = ({
         aria-hidden="true"
       />
 
-      {/* Drawer */}
+      {/*
+        The drawer is only translated off-screen when closed, so without
+        `inert` its links and close button stay in the tab order and in the
+        accessibility tree — keyboard users would tab into an invisible panel.
+      */}
       <div
+        ref={panelRef}
         className={`proof-drawer ${open ? 'open' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label="Evidence panel"
+        inert={!open}
       >
         <div className="flex items-center justify-between mb-8">
           <span className="text-kicker">Source methodology</span>
@@ -84,7 +124,7 @@ export const ProofDrawer: React.FC<ProofDrawerProps> = ({
                   href={sourceUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  style={{ color: 'var(--forest)', textDecoration: 'underline' }}
+                  style={{ color: 'var(--forest-text)', textDecoration: 'underline' }}
                 >
                   {source}
                 </a>

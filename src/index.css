@@ -29,6 +29,19 @@
   --amber:         #D9A441;
   --flagged:       #B5453F;
   --brass:         #8C7038;
+
+  /* Accessible variants of the brand colours.
+     --forest (#1B8A4F) is only 4.19:1 against --warm, so it fails WCAG AA
+     for both body text and as a button fill behind white label text. It is
+     kept as the brand/graphic colour (borders, nodes, chart strokes, large
+     display type) while text and interactive fills use these darker tones. */
+  --forest-text:   #177845;  /* 5.27:1 on warm  — small text / links       */
+  --forest-fill:   #177845;  /* 5.27:1 vs warm  — primary button ground    */
+  --brass-text:    #79602F;  /* 5.69:1 vs warm  — brass button ground      */
+  --amber-text:    #8A6512;  /* 5.08:1 on warm  — small amber text         */
+
+  --nav-h:         64px;
+  --gutter:        1.5rem;
 }
 
 /* ── Base ──────────────────────────────────────────────────── */
@@ -36,6 +49,9 @@
 
 html {
   scroll-behavior: auto; /* GSAP handles smooth scrolling */
+  /* Anchor links must not land underneath the fixed nav. */
+  scroll-padding-top: calc(var(--nav-h) + 1rem);
+  overflow-x: clip;
 }
 
 body {
@@ -46,7 +62,27 @@ body {
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  /* `clip` (unlike `hidden`) does not create a scroll container, so it
+     cannot break position: sticky / GSAP pinning further down the page. */
+  overflow-x: clip;
+}
+
+/* Nothing should be able to push the page sideways. */
+img, svg, video, canvas {
+  max-width: 100%;
+}
+
+/* Long unbroken strings (URLs, IDs) must wrap rather than overflow. */
+p, h1, h2, h3, li, blockquote, span, a {
+  overflow-wrap: break-word;
+}
+
+/* App shell — must NOT set overflow, or it becomes the scroll container
+   and silently breaks GSAP ScrollTrigger pinning. Clipping is handled on
+   <html>/<body> instead. */
+.app-shell {
+  position: relative;
+  width: 100%;
 }
 
 /* ── Typography ────────────────────────────────────────────── */
@@ -165,22 +201,271 @@ body {
   mix-blend-mode: overlay;
 }
 
+/* ── Hero: scroll-driven stage ─────────────────────────────
+   All motion is driven by the --p custom property (0→1) written by
+   ScrollTrigger directly to the section's inline style. No React renders
+   and no layout-affecting properties are animated — only transform, opacity
+   and filter — so every frame stays on the compositor.
+
+   Layout is three absolutely-positioned layers inside one 100vh box, so the
+   hero can never grow past the viewport no matter how large the card gets:
+     1. ambient background
+     2. the clearing card (centred, scales 0.42 → 1)
+     3. the split headline (top / bottom bands, clears outward)
+   ────────────────────────────────────────────────────────── */
+@property --p {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.hero-stage {
+  --p: 0;
+  --hero-scale: calc(0.42 + var(--p) * 0.58);
+  contain: layout paint;
+}
+
+.hero-bg { opacity: calc(1 - var(--p) * 0.85); }
+
+/* ── Layer 2: the clearing ── */
+.hero-card-wrap {
+  position: absolute;
+  inset: var(--nav-h) 0 0;
+  display: grid;
+  place-items: center;
+  z-index: 1;
+}
+
+/* Sized once, then scaled. Animating width/height/border-radius (as the
+   original did) forced a full layout + paint on every scroll frame. */
+.hero-card {
+  position: relative;
+  overflow: hidden;
+  width: min(92vw, 1400px);
+  height: min(74vh, 820px);
+  border-radius: calc(28px - var(--p) * 16px);
+  border: 1px solid rgba(228, 226, 220, calc(0.6 - var(--p) * 0.2));
+  transform: scale(var(--hero-scale));
+  transform-origin: center center;
+  will-change: transform;
+  box-shadow:
+    0 calc(8px + var(--p) * 32px) calc(24px + var(--p) * 60px)
+    rgba(17, 28, 22, calc(0.06 + var(--p) * 0.14));
+}
+
+.hero-card-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  filter: saturate(calc(0.2 + var(--p) * 0.24)) brightness(calc(0.5 + var(--p) * 0.18));
+}
+
+.hero-card-veil {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 1.5rem 2.5rem;
+  background: linear-gradient(
+    to top,
+    rgba(17, 28, 22, calc(0.55 + var(--p) * 0.3)) 0%,
+    rgba(17, 28, 22, 0.15) 55%,
+    transparent 100%
+  );
+  opacity: clamp(0, calc((var(--p) - 0.78) / 0.22), 1);
+  pointer-events: none;
+}
+.hero-card-veil:not([inert]) { pointer-events: auto; }
+
+/* Counter-scale so copy renders at its true size inside the scaled card. */
+.hero-card-copy {
+  text-align: center;
+  max-width: 620px;
+  transform:
+    scale(calc(1 / (0.42 + var(--p) * 0.58)))
+    translateY(calc((1 - clamp(0, (var(--p) - 0.78) / 0.22, 1)) * 24px));
+  transform-origin: center bottom;
+}
+
+/* ── Layer 3: the split headline ──
+   Two bands pinned to the top and bottom of the stage so they always sit
+   clear of the centred card, then driven outward as the clearing opens. */
+.hero-copy-layer {
+  position: absolute;
+  inset: var(--nav-h) 0 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.hero-copy-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 1.5rem;
+  gap: 1rem;
+}
+.hero-copy-band--top    { top: 4vh; }
+.hero-copy-band--bottom { bottom: 6vh; }
+
+.hero-kicker { opacity: clamp(0, calc(1 - var(--p) / 0.18), 1); }
+
+/* The card grows through the headline bands, so each half carries its own
+   warm scrim. Without it the dark ink would sit on the darkened photograph
+   and become unreadable mid-scroll. The scrim is a single radial gradient —
+   no backdrop-filter, no extra paint layer. */
+.hero-headline {
+  position: relative;
+  color: var(--ink);
+  max-width: min(90vw, 20ch);
+  text-align: center;
+  text-wrap: balance;
+  padding: 0.35em 0.6em;
+  will-change: transform, opacity;
+  /* Fully cleared by p = 0.62, before the clearing dominates the stage. */
+  opacity: clamp(0, calc(1 - (var(--p) - 0.28) / 0.34), 1);
+}
+.hero-headline::before {
+  content: '';
+  position: absolute;
+  inset: -18% -8%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(250, 250, 247, 0.96) 0%,
+    rgba(250, 250, 247, 0.88) 45%,
+    rgba(250, 250, 247, 0) 78%
+  );
+}
+/* Out-and-apart — the canopy parting. */
+.hero-headline-a {
+  transform: translate3d(calc(var(--p) * -30vw), calc(var(--p) * -9vh), 0);
+}
+.hero-headline-b {
+  transform: translate3d(calc(var(--p) * 30vw), calc(var(--p) * 9vh), 0);
+}
+
+.hero-footnote {
+  color: var(--ink-muted);
+  text-align: center;
+  opacity: clamp(0, calc(1 - var(--p) * 4), 1);
+}
+
+.hero-scroll-cue {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  z-index: 3;
+  pointer-events: none;
+  opacity: clamp(0, calc(1 - var(--p) * 5), 1);
+}
+.hero-scroll-rule {
+  display: block;
+  width: 1px;
+  height: 28px;
+  background: linear-gradient(to bottom, var(--ink-muted), transparent);
+}
+
+/* Shorter viewports: pull the bands in and shrink the card so the two
+   headline halves never collide with the clearing. */
+@media (max-height: 780px) {
+  .hero-card { height: min(70vh, 700px); }
+  .hero-copy-band--top    { top: 2vh; }
+  .hero-copy-band--bottom { bottom: 3vh; }
+  .hero-copy-band { gap: 0.6rem; }
+}
+
+/* ── Canopy lattice fog (GPU-composited) ───────────────────── */
+.canopy-lattice {
+  isolation: isolate;
+  contain: paint;
+}
+.cl-fog {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+}
+@keyframes cl-drift-1 {
+  0%, 100% { transform: translate3d(-1.5%, -1%, 0) scale(1); }
+  50%      { transform: translate3d(1.5%, 1%, 0) scale(1.06); }
+}
+@keyframes cl-drift-2 {
+  0%, 100% { transform: translate3d(1.2%, 1.4%, 0) scale(1.04); }
+  50%      { transform: translate3d(-1.2%, -1.4%, 0) scale(1); }
+}
+@keyframes cl-drift-3 {
+  0%, 100% { transform: translate3d(1%, -0.8%, 0) scale(1); }
+  50%      { transform: translate3d(-1%, 0.8%, 0) scale(1.08); }
+}
+@keyframes cl-drift-4 {
+  0%, 100% { transform: translate3d(-1.8%, 1.2%, 0) scale(1.05); }
+  50%      { transform: translate3d(1.8%, -1.2%, 0) scale(1); }
+}
+.cl-fog-1 { animation: cl-drift-1 120s ease-in-out infinite; }
+.cl-fog-2 { animation: cl-drift-2 150s ease-in-out infinite; }
+.cl-fog-3 { animation: cl-drift-3 100s ease-in-out infinite; }
+.cl-fog-4 { animation: cl-drift-4 160s ease-in-out infinite; }
+
 /* ── Scroll progress line ──────────────────────────────────── */
+/* Animated with scaleX (compositor-only) rather than width, which would
+   force a layout on every scroll frame. */
 #scroll-progress-line {
   position: fixed;
   top: 0;
   left: 0;
+  width: 100%;
   height: 2px;
   background: var(--forest);
   z-index: 9999;
-  width: 0%;
-  transition: width 0.1s linear;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  will-change: transform;
+  pointer-events: none;
 }
 
-/* ── Nav transitions ───────────────────────────────────────── */
+/* ── Nav ───────────────────────────────────────────────────── */
+.site-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  height: var(--nav-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 1.5rem;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+  border-bottom: 1px solid transparent;
+}
 .nav-solid {
-  background-color: var(--warm) !important;
-  border-bottom: 1px solid var(--hairline);
+  background-color: rgba(250, 250, 247, 0.88);
+  backdrop-filter: saturate(1.4) blur(10px);
+  -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom-color: var(--hairline);
+}
+
+/* The nav CTA is desktop-only — below 1024px the bottom sticky bar
+   carries the same action, and showing both duplicates it. */
+.nav-cta { display: none; }
+@media (min-width: 1024px) {
+  .nav-cta { display: inline-flex; }
 }
 
 /* ── Canopy scrim ──────────────────────────────────────────── */
@@ -226,7 +511,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background: var(--forest);
+  background: var(--forest-fill);
   color: var(--warm);
   font-family: 'Outfit', system-ui, sans-serif;
   font-size: 0.875rem;
@@ -241,6 +526,7 @@ body {
   min-width: 44px;
 }
 .btn-primary:hover { background: var(--forest-deep); }
+.btn-primary:active { background: var(--forest-deep); }
 
 .btn-ghost {
   display: inline-flex;
@@ -264,15 +550,31 @@ body {
 
 /* ── Section spacing ───────────────────────────────────────── */
 .section-pad {
-  padding-top: 6rem;
-  padding-bottom: 6rem;
+  position: relative;
+  padding-top: 5rem;
+  padding-bottom: 5rem;
+}
+@media (min-width: 768px) {
+  .section-pad {
+    padding-top: 7rem;
+    padding-bottom: 7rem;
+  }
 }
 @media (min-width: 1024px) {
   .section-pad {
-    padding-top: 10rem;
-    padding-bottom: 10rem;
+    padding-top: 9rem;
+    padding-bottom: 9rem;
   }
 }
+
+/* Sections must never be the source of a horizontal scrollbar. */
+section { max-width: 100%; }
+
+/* Grid items default to min-width:auto, which lets long content (mono
+   strings, wide SVGs) blow the track out and cause page-level horizontal
+   overflow. Opt every track back into shrinking. Buttons are excluded so
+   they keep their 44px touch target. */
+.grid > *:not(a):not(button) { min-width: 0; }
 
 /* ── Reduced motion ────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
@@ -282,6 +584,10 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Fallback for engines without native `inert` support. */
+[inert] { pointer-events: none; user-select: none; }
+[inert], [inert] * { cursor: default; }
 
 /* ── Screen-reader only ────────────────────────────────────── */
 .sr-only {
@@ -303,9 +609,24 @@ body {
 .text-left { text-align: left; }
 .text-right { text-align: right; }
 
-/* ── Hover effects on evidence items ──────────────────────── */
-.evidence-item:hover .evidence-arrow {
-  opacity: 1 !important;
+/* ── Evidence items ────────────────────────────────────────── */
+.evidence-arrow {
+  color: var(--forest-text);
+  font-size: 0.7rem;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+/* Also reveal on keyboard focus, not just hover. */
+.evidence-item:hover .evidence-arrow,
+.evidence-item:focus-visible .evidence-arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+@media (hover: none) {
+  /* Touch devices get no hover — keep the affordance permanently visible. */
+  .evidence-arrow { opacity: 0.75; transform: none; }
 }
 
 /* ── Card hover cursor ─────────────────────────────────────── */
@@ -319,7 +640,381 @@ button:focus-visible, a:focus-visible {
 .section-dark {
   background-color: #0E1712;
   color: var(--warm);
+  /* Dark-surface token set. The old #5B6B62 only hit 3.2:1 on this
+     background (fails WCAG AA); these clear 6:1. */
+  --d-text:    #FAFAF7;
+  --d-muted:   #9AACA2;
+  --d-faint:   #7C8D84;
+  --d-line:    rgba(250, 250, 247, 0.10);
+  --d-line-2:  rgba(250, 250, 247, 0.16);
+  --d-surface: #14211A;
 }
+
+/* ── Registry ──────────────────────────────────────────────── */
+.reg-header { max-width: 900px; }
+
+.reg-kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--forest-bright);
+  margin-bottom: 1.75rem;
+}
+.reg-kicker-rule {
+  width: 28px;
+  height: 1px;
+  background: var(--forest-bright);
+  opacity: 0.6;
+}
+
+/* Headline: two clauses, second one de-emphasised so the parallel
+   "Every X, Y" structure is readable at a glance. */
+.reg-h1 {
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  margin: 0 0 2rem;
+  max-width: 16ch;
+}
+.reg-h1-a,
+.reg-h1-b { display: block; text-wrap: balance; }
+.reg-h1-a { color: var(--d-text); }
+.reg-h1-b { color: var(--d-muted); }
+
+.reg-header-grid {
+  display: grid;
+  gap: 1.75rem;
+  align-items: start;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--d-line);
+}
+@media (min-width: 900px) {
+  .reg-header-grid {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3rem;
+  }
+}
+
+.reg-body {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: clamp(1rem, 1.2vw, 1.125rem);
+  line-height: 1.7;
+  color: var(--d-muted);
+  max-width: 60ch;
+  margin: 0;
+}
+
+.reg-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  align-self: start;
+  white-space: nowrap;
+  padding: 0.75rem 1.35rem;
+  border-radius: 8px;
+  border: 1px solid rgba(47, 174, 104, 0.45);
+  color: var(--forest-bright);
+  background: rgba(47, 174, 104, 0.07);
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  min-height: 44px;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.reg-cta:hover {
+  background: rgba(47, 174, 104, 0.15);
+  border-color: var(--forest-bright);
+}
+.reg-cta span { transition: transform 0.2s ease; }
+.reg-cta:hover span { transform: translateX(3px); }
+
+/* ── Console shell — binds the three widgets into one instrument ── */
+.reg-console {
+  margin-top: 4rem;
+  border: 1px solid var(--d-line-2);
+  border-radius: 14px;
+  background: rgba(250, 250, 247, 0.02);
+  overflow: hidden;
+}
+
+.reg-console-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding: 0.875rem 1.5rem;
+  border-bottom: 1px solid var(--d-line);
+  background: rgba(250, 250, 247, 0.025);
+}
+.reg-console-label,
+.reg-console-meta {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.reg-console-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--d-text);
+}
+.reg-console-meta { color: var(--d-faint); text-transform: none; letter-spacing: 0.04em; }
+
+.reg-console-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 768px) {
+  .reg-console-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.reg-module {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1.75rem 1.5rem;
+  border-top: 1px solid var(--d-line);
+}
+@media (min-width: 768px) {
+  .reg-module { border-top: none; border-left: 1px solid var(--d-line); }
+  .reg-module:first-child { border-left: none; }
+}
+@media (max-width: 767px) {
+  .reg-module:first-child { border-top: none; }
+}
+
+.reg-module-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.reg-module-title {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--d-muted);
+  min-width: 0;
+}
+
+.reg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 0.5625rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  border: 1px solid currentColor;
+}
+.reg-chip--live   { color: var(--forest-bright); }
+.reg-chip--target { color: var(--amber); border-style: dashed; }
+.reg-chip--sealed { color: #C9A227; }
+
+.reg-pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: reg-pulse 2.4s ease-in-out infinite;
+}
+@keyframes reg-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.35; }
+}
+
+/* Primary number — the loudest thing in each module */
+.reg-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+.reg-metric-value {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(2.25rem, 3.6vw, 2.875rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--d-text);
+  font-variant-numeric: tabular-nums;
+}
+.reg-metric-unit {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 0.6875rem;
+  color: var(--d-faint);
+}
+.reg-metric-label {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--d-muted);
+  margin-top: 0.5rem;
+}
+
+.reg-band { margin-top: 1.25rem; }
+.reg-band-track {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(250, 250, 247, 0.08);
+  overflow: hidden;
+}
+.reg-band-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(217, 164, 65, 0.35), var(--amber));
+  transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+}
+.reg-band-scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.45rem;
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 0.5625rem;
+  color: var(--d-faint);
+}
+
+.reg-chart {
+  width: 100%;
+  height: 84px;
+  margin-top: 1.25rem;
+  overflow: visible;
+}
+.reg-line {
+  stroke-dasharray: 260;
+  stroke-dashoffset: 260;
+  transition: stroke-dashoffset 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+}
+.reg-line.drawn { stroke-dashoffset: 0; }
+
+.reg-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: 0.875rem;
+}
+.reg-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 0.625rem;
+  color: var(--d-muted);
+}
+.reg-swatch { width: 14px; height: 0; border-top-width: 2px; }
+.reg-swatch--a { border-top: 2px solid #2FAE68; }
+.reg-swatch--b { border-top: 2px dashed #D9A441; }
+
+.reg-note {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.75rem;
+  line-height: 1.55;
+  color: var(--d-faint);
+  margin: auto 0 0;
+  padding-top: 1.25rem;
+}
+
+/* Certificate — a real artefact, not a rotated card */
+.reg-cert {
+  position: relative;
+  margin-top: 0.25rem;
+  padding: 1.25rem;
+  border-radius: 10px;
+  border: 1px solid rgba(201, 162, 39, 0.35);
+  background:
+    linear-gradient(180deg, rgba(201, 162, 39, 0.07), rgba(201, 162, 39, 0) 60%),
+    var(--d-surface);
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.6s ease 0.25s, transform 0.6s ease 0.25s;
+}
+.reg-cert.is-in { opacity: 1; transform: translateY(0); }
+.reg-cert::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 6px;
+  border: 1px solid rgba(201, 162, 39, 0.14);
+  pointer-events: none;
+}
+
+.reg-cert-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: 0.875rem;
+  margin-bottom: 0.875rem;
+  border-bottom: 1px solid rgba(201, 162, 39, 0.22);
+}
+.reg-cert-kicker {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 0.5625rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #C9A227;
+  line-height: 1.4;
+}
+.reg-cert-title {
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--d-text);
+  line-height: 1.3;
+}
+
+.reg-cert-rows { margin: 0; display: flex; flex-direction: column; gap: 0.45rem; }
+.reg-cert-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.reg-cert-row dt,
+.reg-cert-row dd {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 0.625rem;
+  margin: 0;
+  line-height: 1.6;
+}
+.reg-cert-row dt { color: var(--d-faint); flex-shrink: 0; }
+.reg-cert-row dd { color: var(--d-text); text-align: right; overflow-wrap: anywhere; }
+
+.reg-cert-foot {
+  margin-top: 0.875rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(201, 162, 39, 0.22);
+  text-align: center;
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 0.5625rem;
+  letter-spacing: 0.08em;
+  color: #C9A227;
+}
+
+/* Section entrance */
+.reg-header,
+.reg-console {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.7s ease 0.12s, transform 0.7s ease 0.12s;
+}
+.reg-header.is-in,
+.reg-console.is-in { opacity: 1; transform: translateY(0); }
 
 /* ── Language toggle ───────────────────────────────────────── */
 .lang-toggle {
@@ -348,13 +1043,23 @@ button:focus-visible, a:focus-visible {
   left: 0;
   right: 0;
   z-index: 100;
-  padding: 1rem 1.5rem;
-  background: var(--warm);
+  padding: 0.875rem 1.5rem calc(0.875rem + env(safe-area-inset-bottom));
+  background: rgba(250, 250, 247, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border-top: 1px solid var(--hairline);
   display: none;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(100%);
+  transition: transform 0.3s ease;
 }
 @media (max-width: 1023px) {
-  #mobile-sticky-cta.visible { display: flex; gap: 0.75rem; align-items: center; justify-content: center; }
+  #mobile-sticky-cta { display: flex; }
+  #mobile-sticky-cta.visible { transform: translateY(0); }
+  /* Reserve room so the bar never sits on top of page content. */
+  body.has-sticky-cta { padding-bottom: 5.5rem; }
 }
 
 /* ── ProofDrawer ───────────────────────────────────────────── */
@@ -392,12 +1097,16 @@ button:focus-visible, a:focus-visible {
   transition: transform 0.25s ease;
 }
 .faq-chevron.open { transform: rotate(180deg); }
+/* grid-template-rows 0fr → 1fr animates to the content's true height,
+   so long answers (and longer FR copy) can never be clipped the way a
+   fixed max-height clamp would. */
 .faq-body {
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.3s ease, padding 0.3s ease;
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.3s ease;
 }
-.faq-body.open { max-height: 500px; }
+.faq-body.open { grid-template-rows: 1fr; }
+.faq-body > * { overflow: hidden; min-height: 0; }
 
 /* ── Mechanism step lines ──────────────────────────────────── */
 .step-line {
@@ -408,29 +1117,381 @@ button:focus-visible, a:focus-visible {
 .step-line.drawn { stroke-dashoffset: 0; }
 
 /* ── Custom cursor ─────────────────────────────────────────── */
+.custom-cursor { display: none; }
+
 @media (pointer: fine) {
-  .custom-cursor {
+  .custom-cursor.is-active {
+    display: block;
     position: fixed;
+    top: 0;
+    left: 0;
     width: 20px;
     height: 20px;
+    margin: 0;
     border: 1.5px solid var(--forest);
     border-radius: 50%;
     pointer-events: none;
     z-index: 9998;
-    transform: translate(-50%, -50%);
-    transition: transform 0.1s ease, width 0.15s ease, height 0.15s ease;
+    will-change: transform;
+    /* Only the scale transitions; position is set per-frame so it must not
+       be eased or the ring lags behind the pointer. */
+    transition: scale 0.15s ease, background-color 0.15s ease;
     mix-blend-mode: multiply;
+  }
+  .custom-cursor.is-hover {
+    scale: 1.4;
+    background-color: rgba(27, 138, 79, 0.08);
+  }
+  /* Hide the native cursor only while the ring is actually mounted. */
+  body.has-custom-cursor { cursor: none; }
+}
+
+/* ── Pricing ───────────────────────────────────────────────── */
+.reach-bands {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1.25rem;
+  padding: 0.875rem 1.125rem;
+  margin-bottom: 3rem;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: var(--warm);
+}
+.reach-bands-label {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+.reach-bands-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.9rem;
+  min-width: 0;
+}
+.reach-band {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+.reach-band-name {
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+.reach-band-range {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 0.6875rem;
+  color: var(--ink-muted);
+}
+
+/* Two-up at tablet, four-up only when there is genuinely room —
+   at the old xl breakpoint each card was ~250px wide and the specs wrapped
+   into unreadable ribbons. Extra row-gap leaves clearance for the badge
+   that straddles the featured card's top edge. */
+.pricing-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+@media (min-width: 640px) {
+  .pricing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1.5rem; }
+}
+@media (min-width: 1180px) {
+  .pricing-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; }
+}
+
+/* ── Pricing cards ─────────────────────────────────────────── */
+.pricing-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  padding: 1.75rem 1.5rem 1.5rem;
+  border-radius: 12px;
+  border: 1px solid var(--hairline);
+  background: var(--warm);
+  transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+.pricing-card:hover {
+  box-shadow: 0 4px 24px rgba(17, 28, 22, 0.08);
+}
+
+.pricing-card--brass { border-color: var(--brass); }
+
+/* Featured tier — lifted, ringed and given breathing room above so the
+   badge has somewhere to sit without overlapping neighbouring cards. */
+.pricing-card--featured {
+  border-color: var(--forest);
+  box-shadow: 0 2px 0 0 var(--forest) inset, 0 8px 32px rgba(27, 138, 79, 0.1);
+  padding-top: 2.25rem;
+}
+.pricing-card--featured:hover {
+  box-shadow: 0 2px 0 0 var(--forest) inset, 0 12px 40px rgba(27, 138, 79, 0.16);
+}
+
+.pricing-badge {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  /* Small uppercase mono at 10px — needs the AA-passing fill, not --forest. */
+  background: var(--forest-fill);
+  color: var(--warm);
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1;
+  z-index: 2;
+}
+.pricing-badge-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--warm);
+  opacity: 0.85;
+}
+
+.pricing-corner {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 28px 28px 0;
+  border-color: transparent var(--brass) transparent transparent;
+  opacity: 0.5;
+  border-top-right-radius: 12px;
+}
+
+.pricing-tagline {
+  font-family: 'Fraunces', Georgia, serif;
+  font-style: italic;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+  margin: 0.35rem 0 1.25rem;
+}
+
+.pricing-price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+.pricing-price-num {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(1.875rem, 2.6vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.pricing-price-cur {
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+.pricing-duration {
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  margin-top: 0.4rem;
+}
+
+.pricing-nodes {
+  margin: 1.25rem 0;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.pricing-specs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+.pricing-spec {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.pricing-spec-label,
+.pricing-spec-value {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 0.6875rem;
+  line-height: 1.5;
+}
+.pricing-spec-label {
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+.pricing-spec-value {
+  color: var(--ink);
+  text-align: right;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pricing-inclusions {
+  list-style: none;
+  margin: 0 0 1.75rem;
+  padding: 1.25rem 0 0;
+  border-top: 1px solid var(--hairline);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.pricing-inclusions li {
+  position: relative;
+  padding-left: 1rem;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.pricing-inclusions li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--forest-bright);
+}
+
+.pricing-cta {
+  margin-top: auto;
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+}
+
+/* ── Standing Retainer ─────────────────────────────────────── */
+.retainer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+  padding: 2rem;
+  border: 1px dashed var(--clay);
+  border-radius: 12px;
+  background: rgba(181, 89, 42, 0.03);
+}
+@media (min-width: 768px) {
+  .retainer { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); }
+}
+@media (min-width: 1024px) {
+  .retainer {
+    grid-template-columns: minmax(0, 1fr) minmax(200px, 240px) minmax(0, 1fr);
+    gap: 2.5rem;
   }
 }
 
-/* ── Pricing card accents ──────────────────────────────────── */
-.pricing-card-enterprise {
-  border-color: var(--brass);
+.retainer-col { min-width: 0; display: flex; flex-direction: column; }
+
+.retainer-subtitle {
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  margin-top: 0.35rem;
 }
-.pricing-card-retainer {
-  border-style: dashed;
-  border-color: var(--clay);
+.retainer-tagline {
+  font-family: 'Fraunces', Georgia, serif;
+  font-style: italic;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+  margin-top: 0.5rem;
 }
+
+.retainer-price {
+  min-width: 0;
+  padding: 1.25rem 1.5rem;
+  background: rgba(181, 89, 42, 0.06);
+  border: 1px solid rgba(181, 89, 42, 0.2);
+  border-radius: 8px;
+}
+.retainer-price-value {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.125rem;
+  line-height: 1.4;
+  color: var(--ink);
+  margin-top: 0.6rem;
+}
+.retainer-price-note {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 0.65rem;
+  line-height: 1.55;
+  color: var(--ink-muted);
+  margin-top: 0.6rem;
+}
+
+.retainer-inclusions {
+  list-style: none;
+  margin: 0.875rem 0 1.5rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1;
+}
+.retainer-inclusions li {
+  position: relative;
+  padding-left: 1rem;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.retainer-inclusions li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--clay);
+}
+.retainer-cta { align-self: start; margin-top: auto; }
+
+@media (max-width: 767px) {
+  .retainer { padding: 1.5rem; }
+  .retainer-cta { width: 100%; justify-content: center; }
+}
+
+/* ── Verification section ──────────────────────────────────── */
+.verification-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .verification-panel {
+    grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+}
+.verification-card-col { min-width: 0; }
+.verification-callouts { min-width: 0; }
 
 /* ── Verification Seal ─────────────────────────────────────── */
 @keyframes seal-draw {

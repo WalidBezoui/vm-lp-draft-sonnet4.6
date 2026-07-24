@@ -20,30 +20,29 @@ interface PricingTier {
 
 interface PricingCardProps {
   tier: PricingTier;
+  specs: { reach: string; er: string; fleet: string; platform: string };
 }
 
-// Mini lattice node row per card
+// Mini lattice node row — one node per creator in the fleet
 const NodeRow: React.FC<{ reach: string; fleet: string }> = ({ reach, fleet }) => {
-  // Parse fleet count
   const match = fleet.match(/^(\d+)/);
-  const count = match ? parseInt(match[1]) : 3;
+  const count = match ? parseInt(match[1], 10) : 3;
 
-  // Parse reach band for node sizes
-  const [low] = reach.split('–').map(s => parseInt(s.replace(/[^0-9]/g, '')));
-  const sizeScale = Math.min(1, Math.max(0.4, low / 200000));
-  const nodeSize = Math.round(6 + sizeScale * 8);
+  const [low] = reach.split('–').map(s => parseInt(s.replace(/[^0-9]/g, ''), 10));
+  const sizeScale = Math.min(1, Math.max(0.4, (low || 50000) / 200000));
+  const nodeSize = Math.round(6 + sizeScale * 6);
+  const shown = Math.min(count, 8);
 
   return (
-    <div className="flex items-center gap-2 my-4" aria-hidden="true">
-      {Array.from({ length: Math.min(count, 8) }).map((_, i) => (
+    <div className="flex items-center gap-1.5 flex-wrap" aria-hidden="true">
+      {Array.from({ length: shown }).map((_, i) => (
         <svg key={i} width={nodeSize} height={nodeSize} viewBox={`0 0 ${nodeSize} ${nodeSize}`}>
           <circle
             cx={nodeSize / 2}
             cy={nodeSize / 2}
             r={nodeSize / 2 - 1}
             fill="#2FAE68"
-            opacity={0.6 + (i / count) * 0.4}
-            style={{ filter: 'drop-shadow(0 0 2px #2FAE6866)' }}
+            opacity={0.55 + (i / shown) * 0.45}
           />
         </svg>
       ))}
@@ -51,147 +50,89 @@ const NodeRow: React.FC<{ reach: string; fleet: string }> = ({ reach, fleet }) =
   );
 };
 
-export const PricingCard: React.FC<PricingCardProps> = ({ tier }) => {
+const SpecRow: React.FC<{ label: string; value: string }> = ({ label, value }) => (
+  <div className="pricing-spec">
+    <span className="pricing-spec-label">{label}</span>
+    <span className="pricing-spec-value">{value}</span>
+  </div>
+);
+
+export const PricingCard: React.FC<PricingCardProps> = ({ tier, specs }) => {
   const isBrass = tier.accent === 'brass';
+  const isFeatured = Boolean(tier.badge);
 
   return (
     <div
-      className={`card flex flex-col h-full ${isBrass ? 'pricing-card-enterprise' : ''}`}
-      style={{
-        padding: '1.75rem',
-        position: 'relative',
-        borderColor: isBrass ? 'var(--brass)' : 'var(--hairline)',
-      }}
+      className={[
+        'pricing-card',
+        isBrass ? 'pricing-card--brass' : '',
+        isFeatured ? 'pricing-card--featured' : '',
+      ].filter(Boolean).join(' ')}
     >
-      {/* Badge */}
+      {/*
+        Featured badge. Sits centred on the card's top edge rather than
+        hanging off the left corner, so it reads as a label for the whole
+        card and can never collide with the tier tag beneath it.
+      */}
       {tier.badge && (
-        <div
-          style={{
-            position: 'absolute',
-            top: '-1px',
-            left: '1.75rem',
-            background: 'var(--warm)',
-            border: '1px solid var(--hairline)',
-            borderTop: 'none',
-            padding: '0.2rem 0.6rem',
-            borderRadius: '0 0 6px 6px',
-          }}
-        >
-          <span className="text-kicker" style={{ color: 'var(--ink-muted)', fontSize: '0.65rem' }}>
-            {tier.badge}
-          </span>
+        <div className="pricing-badge">
+          <span className="pricing-badge-dot" aria-hidden="true" />
+          {tier.badge}
         </div>
       )}
 
-      {/* Brass corner */}
       {isBrass && (
-        <div
-          style={{
-            position: 'absolute',
-            top: 0,
-            right: 0,
-            width: 0,
-            height: 0,
-            borderStyle: 'solid',
-            borderWidth: '0 28px 28px 0',
-            borderColor: `transparent var(--brass) transparent transparent`,
-            opacity: 0.5,
-          }}
-          aria-hidden="true"
-        />
+        <div className="pricing-corner" aria-hidden="true" />
       )}
 
-      {/* Mono tier tag */}
-      <div className="text-kicker mb-4" style={{ color: isBrass ? 'var(--brass)' : 'var(--ink-muted)' }}>
+      {/* Tier tag */}
+      <div
+        className="text-kicker"
+        style={{ color: isBrass ? 'var(--brass)' : 'var(--ink-muted)' }}
+      >
         {tier.tag}
       </div>
 
       {/* Name */}
-      <h3 className="text-h3 mb-1" style={{ color: 'var(--ink)' }}>
+      <h3 className="text-h3" style={{ color: 'var(--ink)', marginTop: '0.75rem' }}>
         {tier.name}
       </h3>
 
-      {/* Italic tagline */}
-      <p
-        style={{
-          fontFamily: 'Fraunces, Georgia, serif',
-          fontStyle: 'italic',
-          fontSize: '0.95rem',
-          color: 'var(--ink-muted)',
-          marginBottom: '1.25rem',
-          lineHeight: 1.5,
-        }}
-      >
-        {tier.tagline}
-      </p>
+      {/* Tagline */}
+      <p className="pricing-tagline">{tier.tagline}</p>
 
-      {/* Price — Fraunces */}
-      <div className="flex items-baseline gap-2 mb-1">
-        <span
-          className="fraunces-onum"
-          style={{
-            fontFamily: 'Fraunces, Georgia, serif',
-            fontSize: 'clamp(2rem, 3.5vw, 2.75rem)',
-            fontWeight: 600,
-            color: 'var(--ink)',
-            lineHeight: 1,
-          }}
-        >
-          {tier.price}
-        </span>
-        <span
-          className="text-mono"
-          style={{ color: 'var(--ink-muted)', fontSize: '0.7rem' }}
-        >
-          {tier.currency}
-        </span>
+      {/* Price */}
+      <div className="pricing-price">
+        <span className="pricing-price-num fraunces-onum">{tier.price}</span>
+        <span className="pricing-price-cur text-mono">{tier.currency}</span>
+      </div>
+      <div className="text-mono pricing-duration">{tier.duration}</div>
+
+      {/* Fleet nodes */}
+      <div className="pricing-nodes">
+        <NodeRow reach={tier.reach} fleet={tier.fleet} />
       </div>
 
-      {/* Duration */}
-      <div className="text-mono mb-4" style={{ color: 'var(--ink-muted)', fontSize: '0.7rem' }}>
-        {tier.duration}
+      {/* Specs */}
+      <div className="pricing-specs">
+        <SpecRow label={specs.reach} value={tier.reach} />
+        <SpecRow label={specs.er} value={tier.er} />
+        <SpecRow label={specs.fleet} value={tier.fleet} />
+        <SpecRow label={specs.platform} value={tier.platform} />
       </div>
 
-      {/* Node row */}
-      <NodeRow reach={tier.reach} fleet={tier.fleet} />
-
-      {/* Reach / ER — mono */}
-      <div className="space-y-1 mb-6">
-        <div className="text-mono" style={{ color: 'var(--ink-muted)', fontSize: '0.7rem' }}>
-          Reach: <span style={{ color: 'var(--ink)' }}>{tier.reach}</span>
-        </div>
-        <div className="text-mono" style={{ color: 'var(--ink-muted)', fontSize: '0.7rem' }}>
-          ER: <span style={{ color: 'var(--ink)' }}>{tier.er}</span>
-        </div>
-        <div className="text-mono" style={{ color: 'var(--ink-muted)', fontSize: '0.7rem' }}>
-          Fleet: <span style={{ color: 'var(--ink)' }}>{tier.fleet}</span>
-        </div>
-        <div className="text-mono" style={{ color: 'var(--ink-muted)', fontSize: '0.7rem' }}>
-          Platform: <span style={{ color: 'var(--ink)' }}>{tier.platform}</span>
-        </div>
-      </div>
-
-      {/* Inclusions — plain typographic lines, no icons */}
-      <div className="space-y-2 mb-8 flex-1">
+      {/* Inclusions */}
+      <ul className="pricing-inclusions">
         {tier.inclusions.map((item, i) => (
-          <p
-            key={i}
-            className="text-body"
-            style={{ color: 'var(--ink)', fontSize: '0.875rem' }}
-          >
-            {item}
-          </p>
+          <li key={i}>{item}</li>
         ))}
-      </div>
+      </ul>
 
       {/* CTA */}
       <a
         href="#closing"
-        className="btn-primary w-full text-center justify-center"
-        style={{
-          background: isBrass ? 'var(--brass)' : 'var(--forest)',
-          marginTop: 'auto',
-        }}
+        className="btn-primary pricing-cta"
+        style={{ background: isBrass ? 'var(--brass-text)' : 'var(--forest-fill)' }}
       >
         {tier.cta}
       </a>

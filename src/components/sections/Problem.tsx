@@ -25,7 +25,7 @@ const MockupVisual: React.FC<{ inView: boolean }> = ({ inView }) => {
   return (
     <div
       className="relative"
-      style={{ width: '100%', maxWidth: '440px' }}
+      style={{ width: '100%', maxWidth: '440px', minWidth: 0 }}
       aria-hidden="true"
     >
       {/* WhatsApp-style chat — desaturated, left side */}
@@ -156,7 +156,7 @@ const MockupVisual: React.FC<{ inView: boolean }> = ({ inView }) => {
       >
         {/* Header */}
         <div className="flex items-center justify-between mb-4 pb-3" style={{ borderBottom: '1px solid var(--hairline)' }}>
-          <span className="text-kicker" style={{ color: 'var(--forest)' }}>Registry — Creator Profile</span>
+          <span className="text-kicker" style={{ color: 'var(--forest-text)' }}>Registry — Creator Profile</span>
           <svg width="10" height="10" viewBox="0 0 10 10">
             <circle cx="5" cy="5" r="4" fill="#2FAE68" />
           </svg>
@@ -223,7 +223,7 @@ export const Problem: React.FC<ProblemProps> = ({ data }) => {
           <div>
             <div className="text-kicker mb-8">{data.kicker}</div>
 
-            <h1
+            <h2
               className="text-h1 mb-8"
               style={{
                 color: 'var(--ink)',
@@ -233,7 +233,7 @@ export const Problem: React.FC<ProblemProps> = ({ data }) => {
               }}
             >
               {data.h1}
-            </h1>
+            </h2>
 
             <p
               className="text-body-lg prose-constrained mb-12"
@@ -252,7 +252,7 @@ export const Problem: React.FC<ProblemProps> = ({ data }) => {
                 <button
                   key={i}
                   onClick={() => openDrawer(ev)}
-                  className="block w-full text-left group"
+                  className="block w-full text-left evidence-item"
                   style={{
                     opacity: inView || reducedMotion ? 1 : 0,
                     transition: `opacity 0.7s ease ${0.2 + i * 0.1}s`,
@@ -264,7 +264,7 @@ export const Problem: React.FC<ProblemProps> = ({ data }) => {
                     className="flex items-start gap-4 py-3"
                     style={{ borderTop: '1px solid var(--hairline)' }}
                   >
-                    <span className="text-mono flex-shrink-0 mt-0.5" style={{ color: 'var(--amber)' }}>
+                    <span className="text-mono flex-shrink-0 mt-0.5" style={{ color: 'var(--amber-text)' }}>
                       {String(i + 1).padStart(2, '0')}
                     </span>
                     <div className="flex-1 min-w-0">
@@ -282,8 +282,7 @@ export const Problem: React.FC<ProblemProps> = ({ data }) => {
                       </span>
                     </div>
                     <span
-                      className="text-mono flex-shrink-0"
-                      style={{ color: 'var(--forest)', fontSize: '0.7rem', opacity: 0, transition: 'opacity 0.2s' }}
+                      className="text-mono flex-shrink-0 evidence-arrow"
                       aria-hidden="true"
                     >
                       methodology →
@@ -296,7 +295,7 @@ export const Problem: React.FC<ProblemProps> = ({ data }) => {
           </div>
 
           {/* Right: Visual */}
-          <div className="flex justify-center lg:justify-end lg:pt-16">
+          <div className="flex justify-center lg:justify-end lg:pt-16" style={{ minWidth: 0 }}>
             <MockupVisual inView={inView} />
           </div>
         </div>

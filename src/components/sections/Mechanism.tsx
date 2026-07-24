@@ -2,6 +2,7 @@ import React, { useRef, useEffect, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useIsDesktop } from '../../hooks/useIsDesktop';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -66,31 +67,34 @@ const MechanismDesktop: React.FC<MechanismProps> = ({ data }) => {
   const stRef = useRef<ScrollTrigger | null>(null);
 
   useEffect(() => {
-    if (!wrapRef.current) return;
-    if (stRef.current) stRef.current.kill();
+    const el = wrapRef.current;
+    if (!el) return;
 
-    const timeout = setTimeout(() => {
-      if (!wrapRef.current) return;
-      stRef.current = ScrollTrigger.create({
-        trigger: wrapRef.current,
-        start: 'top top',
-        end: `+=${280 * window.innerHeight / 100}`,
-        scrub: 0.5,
-        pin: true,
-        anticipatePin: 1,
-        onUpdate: (self) => {
-          const idx = Math.min(
-            data.steps.length - 1,
-            Math.floor(self.progress * data.steps.length)
-          );
-          setActiveStep(idx);
-        },
-      });
-    }, 150);
+    const total = data.steps.length;
+    const st = ScrollTrigger.create({
+      trigger: el,
+      start: 'top top',
+      // Recomputed on refresh instead of being baked in at mount, so the
+      // pin length stays correct after a resize or orientation change.
+      end: () => `+=${window.innerHeight * (total * 0.7)}`,
+      scrub: 0.5,
+      pin: true,
+      pinSpacing: true,
+      anticipatePin: 1,
+      invalidateOnRefresh: true,
+      fastScrollEnd: true,
+      onUpdate: (self) => {
+        const idx = Math.min(total - 1, Math.floor(self.progress * total));
+        // Guard the setState: without this the whole section re-rendered on
+        // every scroll frame instead of only when the step actually changes.
+        setActiveStep(prev => (prev === idx ? prev : idx));
+      },
+    });
+    stRef.current = st;
 
     return () => {
-      clearTimeout(timeout);
-      if (stRef.current) stRef.current.kill();
+      st.kill();
+      stRef.current = null;
     };
   }, [data.steps.length]);
 
@@ -101,20 +105,25 @@ const MechanismDesktop: React.FC<MechanismProps> = ({ data }) => {
         height: '100vh',
         display: 'flex',
         alignItems: 'stretch',
-        overflow: 'hidden',
+        paddingTop: 'var(--nav-h)',
       }}
     >
       <div
         className="max-w-[1120px] mx-auto w-full px-12"
-        style={{ display: 'flex', alignItems: 'center' }}
+        style={{ display: 'flex', alignItems: 'center', minHeight: 0 }}
       >
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.6fr', gap: '6rem', width: '100%' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.4fr', gap: '4rem', width: '100%', alignItems: 'center' }}>
 
           {/* Left panel: step detail */}
           <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-            <div className="text-kicker mb-10">{data.kicker}</div>
+            <h2 className="text-kicker mb-10" style={{ fontWeight: 400 }}>
+              {data.kicker}
+            </h2>
 
-            <div style={{ position: 'relative', minHeight: '200px' }}>
+            {/* Visual echo of the active step. The authoritative, readable
+                copy lives in the list on the right, so this panel is hidden
+                from assistive tech to avoid announcing every step twice. */}
+            <div style={{ position: 'relative', minHeight: '260px' }} aria-hidden="true">
               {data.steps.map((step, i) => (
                 <div
                   key={i}
@@ -128,14 +137,13 @@ const MechanismDesktop: React.FC<MechanismProps> = ({ data }) => {
                     pointerEvents: activeStep === i ? 'auto' : 'none',
                     width: '100%',
                   }}
-                  aria-hidden={activeStep !== i}
                 >
-                  <div className="text-mono mb-3" style={{ color: 'var(--forest)' }}>
+                  <div className="text-mono mb-3" style={{ color: 'var(--forest-text)' }}>
                     {step.n}
                   </div>
-                  <h2 className="text-h2 mb-5" style={{ color: 'var(--ink)' }}>
+                  <div className="text-h2 mb-5" style={{ color: 'var(--ink)' }}>
                     {step.title}
-                  </h2>
+                  </div>
                   <p className="text-body-lg prose-constrained" style={{ color: 'var(--ink)' }}>
                     {step.body}
                   </p>
@@ -177,7 +185,7 @@ const MechanismDesktop: React.FC<MechanismProps> = ({ data }) => {
                   <span
                     className="text-mono"
                     style={{
-                      color: activeStep === i ? 'var(--forest)' : 'var(--ink-muted)',
+                      color: activeStep === i ? 'var(--forest-text)' : 'var(--ink-muted)',
                       flexShrink: 0,
                       transition: 'color 0.3s ease',
                     }}
@@ -197,7 +205,7 @@ const MechanismDesktop: React.FC<MechanismProps> = ({ data }) => {
                     <div
                       style={{
                         overflow: 'hidden',
-                        maxHeight: activeStep === i ? '80px' : '0',
+                        maxHeight: activeStep === i ? '200px' : '0',
                         opacity: activeStep === i ? 1 : 0,
                         transition: 'max-height 0.35s ease, opacity 0.35s ease',
                         marginTop: activeStep === i ? '0.5rem' : 0,
@@ -242,7 +250,7 @@ const MechanismMobile: React.FC<MechanismProps> = ({ data }) => {
 
   return (
     <div style={{ maxWidth: '780px', margin: '0 auto', padding: '5rem 1.5rem' }}>
-      <div className="text-kicker mb-10">{data.kicker}</div>
+      <h2 className="text-kicker mb-10" style={{ fontWeight: 400 }}>{data.kicker}</h2>
       {data.steps.map((step, i) => (
         <div
           key={i}
@@ -253,7 +261,7 @@ const MechanismMobile: React.FC<MechanismProps> = ({ data }) => {
           }}
         >
           <div style={{ display: 'flex', gap: '1.25rem' }}>
-            <span className="text-mono" style={{ color: 'var(--forest)', flexShrink: 0, marginTop: '0.1em' }}>
+            <span className="text-mono" style={{ color: 'var(--forest-text)', flexShrink: 0, marginTop: '0.1em' }}>
               {step.n}
             </span>
             <div>
@@ -289,14 +297,7 @@ const MechanismMobile: React.FC<MechanismProps> = ({ data }) => {
 
 export const Mechanism: React.FC<MechanismProps> = ({ data }) => {
   const reducedMotion = useReducedMotion();
-  const [isDesktop, setIsDesktop] = useState(false);
-
-  useEffect(() => {
-    const check = () => setIsDesktop(window.innerWidth >= 1024);
-    check();
-    window.addEventListener('resize', check);
-    return () => window.removeEventListener('resize', check);
-  }, []);
+  const isDesktop = useIsDesktop();
 
   return (
     <section

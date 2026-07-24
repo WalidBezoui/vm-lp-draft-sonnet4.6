@@ -10,6 +10,9 @@ interface PricingProps {
     tiers: any[];
     retainer: any;
     footnote: string;
+    reachBandsLabel: string;
+    reachBands: string[][];
+    specs: { reach: string; er: string; fleet: string; platform: string };
   };
 }
 
@@ -41,7 +44,7 @@ export const Pricing: React.FC<PricingProps> = ({ data }) => {
         {/* Header */}
         <div className="mb-14">
           <div className="text-kicker mb-6">{data.kicker}</div>
-          <h1
+          <h2
             className="text-h1"
             style={{
               color: 'var(--ink)',
@@ -51,37 +54,44 @@ export const Pricing: React.FC<PricingProps> = ({ data }) => {
             }}
           >
             {data.h1}
-          </h1>
+          </h2>
         </div>
 
-        {/* Reach bands label */}
+        {/* Reach bands legend */}
         <div
-          className="text-mono mb-10"
+          className="reach-bands"
           style={{
-            color: 'var(--ink-muted)',
-            fontSize: '0.7rem',
             opacity: visible ? 1 : 0,
             transition: 'opacity 0.7s ease 0.1s',
           }}
         >
-          Reach bands: Local 5K–15K · City 15K–30K · Regional 50K–75K · National 100K–200K · Premium Voice 200K–500K
+          <span className="reach-bands-label">{data.reachBandsLabel}</span>
+          <div className="reach-bands-list">
+            {data.reachBands.map(([name, range]) => (
+              <span key={name} className="reach-band">
+                <span className="reach-band-name">{name}</span>
+                <span className="reach-band-range">{range}</span>
+              </span>
+            ))}
+          </div>
         </div>
 
         {/* Tier grid */}
         <div
-          className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 mb-10"
+          className="pricing-grid"
           style={{
             opacity: visible ? 1 : 0,
             transition: 'opacity 0.7s ease 0.15s',
           }}
         >
           {data.tiers.map((tier) => (
-            <PricingCard key={tier.id} tier={tier} />
+            <PricingCard key={tier.id} tier={tier} specs={data.specs} />
           ))}
         </div>
 
         {/* Standing Retainer */}
         <div
+          className="mt-10"
           style={{
             opacity: visible ? 1 : 0,
             transform: visible ? 'translateY(0)' : 'translateY(16px)',
