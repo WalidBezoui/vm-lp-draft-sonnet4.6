@@ -10,7 +10,8 @@
     "subhead": "VibeMatch est un service d'influence entièrement géré pour les marques marocaines. Nous vérifions chaque créateur, contractualisons chaque accord en arabe et en français, et suivons chaque campagne en direct dans le Registre — en dirhams.",
     "cta_primary": "Réserver votre audit",
     "cta_secondary": "Voir comment fonctionne la vérification",
-    "footnote": "Cohorte pilote — Casablanca · Rabat · Marrakech"
+    "footnote": "Cohorte pilote — Casablanca · Rabat · Marrakech",
+    "scrollCue": "Défiler"
   },
   "problem": {
     "kicker": "Dossier No. 001",
@@ -88,7 +89,34 @@
     "kicker": "Le Registre",
     "h1": "Chaque chiffre, traçable. Chaque dirham, comptabilisé.",
     "body": "Pas de PDF en fin de mois. Le Registre se met à jour en direct — chaque métrique traçable jusqu'à son appel API source, chaque statut de campagne visible avant même que vous le demandiez.",
-    "cta": "Demander l'accès au Registre"
+    "cta": "Demander l'accès au Registre",
+    "console": "Registre — vue en direct",
+    "consoleMeta": "Tous les chiffres traçables jusqu'aux appels d'API source",
+    "reachTitle": "Portée vérifiée — pilote",
+    "reachChip": "Objectif",
+    "reachUnit": "impressions",
+    "reachLabel": "portée totale potentielle est.",
+    "reachNote": "Projection fondée sur le périmètre pilote divulgué et les repères de bandes de portée — pas des résultats obtenus.",
+    "roiTitle": "Tendance ROI en MAD",
+    "roiChip": "En direct",
+    "roiUnit": "mixte",
+    "roiLabel": "retour sur investissement média, 12 derniers cycles",
+    "roiNote": "Mis à jour en direct via l'API du Registre.",
+    "roiChartAlt": "Graphique linéaire montrant le retour sur investissement en MAD progressant sur douze cycles pour deux campagnes",
+    "campaignA": "Campagne A",
+    "campaignB": "Campagne B",
+    "certTitle": "Certificat de portée vérifiée",
+    "certChip": "Scellé",
+    "certIssuer": "Standard VibeMatch",
+    "certNote": "Délivré à la marque à la clôture de la campagne. Auditable indépendamment.",
+    "certFoot": "Le Standard VibeMatch — Articles I–V",
+    "certRows": [
+      "N° de dossier",
+      "Portée vérifiée",
+      "Engagement",
+      "Source API",
+      "Émis le"
+    ]
   },
   "compliance": {
     "kicker": "Juridique & conformité",
@@ -221,9 +249,42 @@
         "Banc de créateurs pré-vérifiés",
         "Resets stratégiques trimestriels"
       ],
-      "cta": "Demander un appel de cadrage"
+      "cta": "Demander un appel de cadrage",
+      "badge": "Contrat permanent",
+      "investment": "Investissement",
+      "investmentNote": "Jamais un montant fixe — calibré selon votre empreinte saisonnière",
+      "includes": "Comprend"
     },
-    "footnote": "§7.1 Ajustement tarifaire — Les tarifs reflètent les conditions actuelles du marché et peuvent s'ajuster selon la demande saisonnière, la spécialisation de niche ou l'amplification de plateforme (+29% TikTok/IG Sync). Les tarifs sont fixés à la signature du contrat. Bon de commande (Net 30) et virement bancaire (RIB) acceptés."
+    "footnote": "§7.1 Ajustement tarifaire — Les tarifs reflètent les conditions actuelles du marché et peuvent s'ajuster selon la demande saisonnière, la spécialisation de niche ou l'amplification de plateforme (+29% TikTok/IG Sync). Les tarifs sont fixés à la signature du contrat. Bon de commande (Net 30) et virement bancaire (RIB) acceptés.",
+    "reachBandsLabel": "Bandes de portée",
+    "reachBands": [
+      [
+        "Local",
+        "5K–15K"
+      ],
+      [
+        "Ville",
+        "15K–30K"
+      ],
+      [
+        "Régional",
+        "50K–75K"
+      ],
+      [
+        "National",
+        "100K–200K"
+      ],
+      [
+        "Voix Premium",
+        "200K–500K"
+      ]
+    ],
+    "specs": {
+      "reach": "Portée",
+      "er": "TE",
+      "fleet": "Flotte",
+      "platform": "Plateforme"
+    }
   },
   "creatorEquity": {
     "kicker": "Article V — le côté offre",
@@ -252,6 +313,12 @@
         "tier": "Niveau 01 — Pilote Local",
         "fileNo": "CF-2024-003"
       }
+    ],
+    "locked": "Sous NDA",
+    "meta": [
+      "Secteur",
+      "Région",
+      "Niveau"
     ]
   },
   "faq": {
@@ -276,7 +343,9 @@
         "q": "Que se passe-t-il si un créateur échoue à la vérification en cours de campagne ?",
         "a": "Signalé immédiatement et remplacé depuis le banc pré-vérifié sans coût supplémentaire. Le Registre enregistre la substitution et la raison."
       }
-    ]
+    ],
+    "kicker": "FAQ",
+    "h1": "Les questions qui méritent d'être posées."
   },
   "closing": {
     "manifesto": "Morocco's influencer economy runs on trust nobody can verify. We didn't build another place to browse creators. We built the layer underneath one — the verification, the contract, the record. So that when a brand pays for reach, reach is what they get. This isn't a platform. It's a standard.",
@@ -290,7 +359,12 @@
     "legal": "VibeMatch SARL — Casablanca, Maroc",
     "cndp": "Pratiques de données conformes à la loi CNDP 09-08",
     "contact": "hello@vibematch.ma",
-    "links": ["Comment ça marche", "Tarifs", "Dossiers", "FAQ"],
+    "links": [
+      "Comment ça marche",
+      "Tarifs",
+      "Dossiers",
+      "FAQ"
+    ],
     "copyright": "© 2024 VibeMatch. Tous droits réservés."
   }
 }

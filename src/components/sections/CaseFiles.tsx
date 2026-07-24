@@ -13,6 +13,8 @@ interface CaseFilesProps {
     kicker: string;
     h1: string;
     body: string;
+    locked: string;
+    meta: string[];
     files: CaseFile[];
   };
 }
@@ -25,11 +27,9 @@ const LockIcon: React.FC = () => (
   </svg>
 );
 
-const CaseFileCard: React.FC<{ file: CaseFile; index: number; visible: boolean }> = ({
-  file,
-  index,
-  visible,
-}) => {
+const CaseFileCard: React.FC<{
+  file: CaseFile; index: number; visible: boolean; locked: string; meta: string[];
+}> = ({ file, index, visible, locked, meta }) => {
   return (
     <div
       className="card"
@@ -49,9 +49,9 @@ const CaseFileCard: React.FC<{ file: CaseFile; index: number; visible: boolean }
       {/* Metadata rows */}
       <div className="space-y-3 mb-6">
         {[
-          ['Sector', file.sector],
-          ['Region', file.region],
-          ['Tier', file.tier],
+          [meta[0], file.sector],
+          [meta[1], file.region],
+          [meta[2], file.tier],
         ].map(([label, val]) => (
           <div key={label} className="flex items-baseline justify-between gap-4">
             <span className="text-mono flex-shrink-0" style={{ color: 'var(--ink-muted)', fontSize: '0.7rem' }}>
@@ -78,7 +78,7 @@ const CaseFileCard: React.FC<{ file: CaseFile; index: number; visible: boolean }
           <LockIcon />
         </span>
         <span className="text-mono" style={{ color: 'var(--ink-muted)', fontSize: '0.7rem' }}>
-          Under NDA
+          {locked}
         </span>
       </div>
     </div>
@@ -112,9 +112,9 @@ export const CaseFiles: React.FC<CaseFilesProps> = ({ data }) => {
       <div className="max-w-[1120px] mx-auto px-6 lg:px-12">
         <div className="text-kicker mb-8">{data.kicker}</div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-14">
+        <div className="mb-14" style={{ maxWidth: '760px' }}>
           <div>
-            <h1
+            <h2
               className="text-h1 mb-6"
               style={{
                 color: 'var(--ink)',
@@ -124,7 +124,7 @@ export const CaseFiles: React.FC<CaseFilesProps> = ({ data }) => {
               }}
             >
               {data.h1}
-            </h1>
+            </h2>
             <p
               className="text-body-lg prose-constrained"
               style={{
@@ -141,7 +141,14 @@ export const CaseFiles: React.FC<CaseFilesProps> = ({ data }) => {
         {/* Case file cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {data.files.map((file, i) => (
-            <CaseFileCard key={file.fileNo} file={file} index={i} visible={visible} />
+            <CaseFileCard
+              key={file.fileNo}
+              file={file}
+              index={i}
+              visible={visible}
+              locked={data.locked}
+              meta={data.meta}
+            />
           ))}
         </div>
       </div>

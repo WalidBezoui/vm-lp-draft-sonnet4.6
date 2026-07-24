@@ -1,83 +1,79 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
+/**
+ * Desktop-only cursor ring.
+ *
+ * Previously this ran a permanent rAF loop (even while the mouse was still),
+ * called `closest()` on every mousemove, and drove a React state update to
+ * resize the ring. It now:
+ *   - runs a single mousemove listener that only records coordinates
+ *   - schedules one rAF per moved frame, then stops
+ *   - writes transform + class directly, so React never re-renders
+ *   - bails out entirely on coarse pointers / reduced motion
+ */
 export const CustomCursor: React.FC = () => {
   const cursorRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
-  const [isPointer, setIsPointer] = useState(false);
-  const posRef = useRef({ x: -100, y: -100 });
-  const rafRef = useRef<number>(0);
 
   useEffect(() => {
-    // Only on devices with fine pointer (mouse)
-    if (!window.matchMedia('(pointer: fine)').matches || reducedMotion) return;
-
     const cursor = cursorRef.current;
     if (!cursor) return;
+    if (reducedMotion) return;
+    if (!window.matchMedia('(pointer: fine)').matches) return;
 
-    const move = (e: MouseEvent) => {
-      posRef.current = { x: e.clientX, y: e.clientY };
+    let x = -100;
+    let y = -100;
+    let raf = 0;
+    let hovering = false;
+    let lastTarget: Element | null = null;
+
+    const paint = () => {
+      raf = 0;
+      cursor.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
     };
 
-    const checkPointer = (e: MouseEvent) => {
-      const target = e.target as Element;
-      const isBtn = target.closest('button, a, [role="button"]') !== null;
-      setIsPointer(isBtn);
+    const onMove = (e: MouseEvent) => {
+      x = e.clientX;
+      y = e.clientY;
 
-      // Magnetic pull on buttons (±8px)
-      if (isBtn) {
-        const rect = (target.closest('button, a, [role="button"]') as Element).getBoundingClientRect();
-        const bx = rect.left + rect.width / 2;
-        const by = rect.top + rect.height / 2;
-        const dx = e.clientX - bx;
-        const dy = e.clientY - by;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 80) {
-          const pull = 8;
-          posRef.current = {
-            x: e.clientX - dx * (pull / Math.max(dist, 1)) * 0.15,
-            y: e.clientY - dy * (pull / Math.max(dist, 1)) * 0.15,
-          };
-          return;
+      // Only re-query the interactive ancestor when the event target changes.
+      const target = e.target as Element | null;
+      if (target !== lastTarget) {
+        lastTarget = target;
+        const hit = target?.closest('button, a, [role="button"]') ?? null;
+        const next = hit !== null;
+        if (next !== hovering) {
+          hovering = next;
+          cursor.classList.toggle('is-hover', hovering);
         }
       }
-      posRef.current = { x: e.clientX, y: e.clientY };
+
+      if (!raf) raf = requestAnimationFrame(paint);
     };
 
-    const animate = () => {
-      if (cursor) {
-        cursor.style.left = `${posRef.current.x}px`;
-        cursor.style.top = `${posRef.current.y}px`;
-      }
-      rafRef.current = requestAnimationFrame(animate);
+    const onLeave = () => {
+      x = -100;
+      y = -100;
+      if (!raf) raf = requestAnimationFrame(paint);
     };
 
-    window.addEventListener('mousemove', move, { passive: true });
-    window.addEventListener('mousemove', checkPointer, { passive: true });
-    rafRef.current = requestAnimationFrame(animate);
+    window.addEventListener('mousemove', onMove, { passive: true });
+    document.addEventListener('mouseleave', onLeave);
 
-    // Hide default cursor
-    document.body.style.cursor = 'none';
+    cursor.classList.add('is-active');
+    document.body.classList.add('has-custom-cursor');
 
     return () => {
-      window.removeEventListener('mousemove', move);
-      window.removeEventListener('mousemove', checkPointer);
-      cancelAnimationFrame(rafRef.current);
-      document.body.style.cursor = '';
+      window.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseleave', onLeave);
+      if (raf) cancelAnimationFrame(raf);
+      cursor.classList.remove('is-active');
+      document.body.classList.remove('has-custom-cursor');
     };
   }, [reducedMotion]);
 
   if (reducedMotion) return null;
 
-  return (
-    <div
-      ref={cursorRef}
-      className="custom-cursor"
-      aria-hidden="true"
-      style={{
-        width: isPointer ? '28px' : '20px',
-        height: isPointer ? '28px' : '20px',
-      }}
-    />
-  );
+  return <div ref={cursorRef} className="custom-cursor" aria-hidden="true" />;
 };

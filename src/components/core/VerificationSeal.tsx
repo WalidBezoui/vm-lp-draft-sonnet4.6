@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 
 interface VerificationSealProps {
   state?: 'verified' | 'pending' | 'flagged';
@@ -14,6 +14,11 @@ export const VerificationSeal: React.FC<VerificationSealProps> = ({
   className = '',
 }) => {
   const pathRef = useRef<SVGPathElement>(null);
+  // The seal renders in the nav and again inside the Registry certificate.
+  // A hard-coded filter id collides between instances — in SVG the *first*
+  // matching id in the document wins, so the second seal silently borrows
+  // the first one's filter. useId gives each instance its own.
+  const glowId = `seal-glow-${useId().replace(/:/g, '')}`;
 
   useEffect(() => {
     if (!animate || !pathRef.current) return;
@@ -58,7 +63,7 @@ export const VerificationSeal: React.FC<VerificationSealProps> = ({
       xmlns="http://www.w3.org/2000/svg"
     >
       <defs>
-        <filter id="seal-glow">
+        <filter id={glowId}>
           <feGaussianBlur stdDeviation="1.5" result="blur" />
           <feComposite in="SourceGraphic" in2="blur" operator="over" />
         </filter>
@@ -80,7 +85,7 @@ export const VerificationSeal: React.FC<VerificationSealProps> = ({
         strokeWidth={size * 0.025}
         className={animate ? 'seal-path' : ''}
         strokeLinejoin="round"
-        filter="url(#seal-glow)"
+        filter={`url(#${glowId})`}
       />
 
       {/* Inner ring */}

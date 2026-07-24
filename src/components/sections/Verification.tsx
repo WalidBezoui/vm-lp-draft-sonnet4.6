@@ -12,19 +12,16 @@ interface VerificationProps {
 }
 
 // Creator profile card with leader lines
-const CreatorCard: React.FC<{ callouts: string[]; inView: boolean }> = ({ callouts, inView }) => {
+const CreatorCard: React.FC<{ inView: boolean }> = ({ inView }) => {
   return (
-    <div
-      className="relative"
-      aria-hidden="true"
-      style={{ userSelect: 'none' }}
-    >
+    <div aria-hidden="true" style={{ userSelect: 'none', minWidth: 0 }}>
       {/* Profile card */}
       <div
         className="card relative"
         style={{
           padding: '1.75rem',
-          maxWidth: '260px',
+          width: '100%',
+          maxWidth: '280px',
           opacity: inView ? 1 : 0,
           transform: inView ? 'translateY(0)' : 'translateY(20px)',
           transition: 'opacity 0.6s ease, transform 0.6s ease',
@@ -43,7 +40,7 @@ const CreatorCard: React.FC<{ callouts: string[]; inView: boolean }> = ({ callou
           />
           <div>
             <div className="text-ui" style={{ color: 'var(--ink)' }}>Creator #C-0042</div>
-            <div className="text-mono" style={{ color: 'var(--forest)', fontSize: '0.65rem' }}>Verified</div>
+            <div className="text-mono" style={{ color: 'var(--forest-text)', fontSize: '0.65rem' }}>Verified</div>
           </div>
           <svg width="10" height="10" viewBox="0 0 10 10" style={{ marginLeft: 'auto' }}>
             <circle cx="5" cy="5" r="4" fill="#2FAE68" style={{ filter: 'drop-shadow(0 0 3px #2FAE6888)' }} />
@@ -74,50 +71,6 @@ const CreatorCard: React.FC<{ callouts: string[]; inView: boolean }> = ({ callou
         </div>
       </div>
 
-      {/* Leader lines to callout numbers — SVG overlay */}
-      <svg
-        style={{
-          position: 'absolute',
-          top: 0,
-          left: '260px',
-          width: '120px',
-          height: '100%',
-          overflow: 'visible',
-        }}
-      >
-        {callouts.map((_, i) => {
-          const y = 40 + i * 46;
-          return (
-            <g key={i}>
-              <line
-                x1="0"
-                y1={y}
-                x2="80"
-                y2={y}
-                stroke="var(--hairline)"
-                strokeWidth="1"
-                strokeDasharray="3 3"
-                style={{
-                  opacity: inView ? 1 : 0,
-                  transition: `opacity 0.4s ease ${0.1 + i * 0.08}s`,
-                }}
-              />
-              <circle
-                cx="88"
-                cy={y}
-                r="3"
-                fill="none"
-                stroke="var(--forest)"
-                strokeWidth="1"
-                style={{
-                  opacity: inView ? 1 : 0,
-                  transition: `opacity 0.4s ease ${0.15 + i * 0.08}s`,
-                }}
-              />
-            </g>
-          );
-        })}
-      </svg>
     </div>
   );
 };
@@ -154,7 +107,7 @@ export const Verification: React.FC<VerificationProps> = ({ data }) => {
 
           {/* Left: H1 + body (2 cols) */}
           <div className="lg:col-span-2">
-            <h1
+            <h2
               className="text-h1 mb-8"
               style={{
                 color: 'var(--ink)',
@@ -164,7 +117,7 @@ export const Verification: React.FC<VerificationProps> = ({ data }) => {
               }}
             >
               {data.h1}
-            </h1>
+            </h2>
 
             <p
               className="text-body-lg prose-constrained mb-8"
@@ -193,15 +146,15 @@ export const Verification: React.FC<VerificationProps> = ({ data }) => {
           </div>
 
           {/* Right: Creator card + callouts (3 cols) */}
-          <div className="lg:col-span-3 flex flex-col lg:flex-row items-start gap-8 lg:gap-0">
+          <div className="lg:col-span-3 verification-panel">
 
-            {/* Creator card — visible on desktop with leader lines */}
-            <div className="hidden lg:block">
-              <CreatorCard callouts={data.callouts} inView={visible} />
+            {/* Creator card — the artefact the callouts annotate */}
+            <div className="verification-card-col">
+              <CreatorCard inView={visible} />
             </div>
 
             {/* Callout list */}
-            <div className="flex-1 lg:pl-16 space-y-0">
+            <div className="verification-callouts">
               {data.callouts.map((callout, i) => (
                 <div
                   key={i}
@@ -213,7 +166,7 @@ export const Verification: React.FC<VerificationProps> = ({ data }) => {
                     transition: `opacity 0.5s ease ${0.1 + i * 0.08}s, transform 0.5s ease ${0.1 + i * 0.08}s`,
                   }}
                 >
-                  <span className="text-mono flex-shrink-0" style={{ color: 'var(--forest)' }}>
+                  <span className="text-mono flex-shrink-0" style={{ color: 'var(--forest-text)' }}>
                     {String(i + 1).padStart(2, '0')}
                   </span>
                   <span className="text-body" style={{ color: 'var(--ink)' }}>
