@@ -1,0 +1,296 @@
+{
+  "nav": {
+    "cta": "Réserver votre audit",
+    "lang": "EN"
+  },
+  "hero": {
+    "kicker": "Le registre marocain des influenceurs vérifiés",
+    "headline1": "Arrêtez de payer des abonnés.",
+    "headline2": "Commencez à payer pour des preuves.",
+    "subhead": "VibeMatch est un service d'influence entièrement géré pour les marques marocaines. Nous vérifions chaque créateur, contractualisons chaque accord en arabe et en français, et suivons chaque campagne en direct dans le Registre — en dirhams.",
+    "cta_primary": "Réserver votre audit",
+    "cta_secondary": "Voir comment fonctionne la vérification",
+    "footnote": "Cohorte pilote — Casablanca · Rabat · Marrakech"
+  },
+  "problem": {
+    "kicker": "Dossier No. 001",
+    "h1": "L'économie des influenceurs au Maroc fonctionne encore sur des captures d'écran.",
+    "body": "Les marques négocient par WhatsApp, virent de l'argent à l'avance et espèrent recevoir une capture d'écran rognée comme preuve. Aucun contrat, aucune vérification, aucun recours si les chiffres étaient gonflés. Ce n'est pas un problème uniquement marocain — c'est un coût global documenté et mesurable.",
+    "evidence": [
+      {
+        "stat": "1,3 milliard $ perdus annuellement à cause de la fraude aux influenceurs",
+        "source": "CHEQ / Université de Baltimore, 2019",
+        "methodology": "Méta-analyse des données de détection de fraude divulguées sur plus de 6 000 campagnes. Coût global extrapolé en utilisant des données d'impression ajustées au CPM.",
+        "sampleSize": "6 000+ campagnes",
+        "sourceUrl": "https://cheq.ai/resources/bot-fraud-report/"
+      },
+      {
+        "stat": "Les taux d'engagement varient significativement selon le niveau d'abonnés",
+        "source": "HypeAuditor / Social Insider / Rival IQ",
+        "methodology": "Agrégat multiplateforme des études publiées sur les taux d'engagement 2022–2024. Les créateurs locaux (5K–15K) affichent en moyenne 4–8% ; les Premium Voice (200K–500K) affichent 1–2,5%.",
+        "sampleSize": "Rapports de référence sectoriels annuels",
+        "sourceUrl": "https://hypeauditor.com/blog/instagram-engagement-rate-benchmarks/"
+      },
+      {
+        "stat": "Données de pénétration sociale vérifiées — paysage numérique marocain",
+        "source": "DataReportal, Digital Morocco",
+        "methodology": "Rapport annuel pays de janvier 2024. MAU Instagram Maroc : 11,5M. Pénétration TikTok en hausse, plus élevée chez les 18–34 ans.",
+        "sampleSize": "Données de population nationale, 2024",
+        "sourceUrl": "https://datareportal.com/reports/digital-2024-morocco"
+      }
+    ]
+  },
+  "mechanism": {
+    "kicker": "Comment une campagne est construite",
+    "steps": [
+      {
+        "n": "01",
+        "title": "Prise en charge du brief",
+        "body": "Votre demande brute, traduite en un brief structuré aligné sur le calendrier commercial marocain."
+      },
+      {
+        "n": "02",
+        "title": "Vérification",
+        "body": "Chaque créateur examiné via Shabaka : détection de fraude, télémétrie API, scan des conflits."
+      },
+      {
+        "n": "03",
+        "title": "Contractualisation",
+        "body": "Budget calibré, contrats bilingues (arabe/français) signés."
+      },
+      {
+        "n": "04",
+        "title": "Suivi en direct",
+        "body": "ROI en MAD et portée vérifiée en temps réel, visible dans le Registre."
+      },
+      {
+        "n": "05",
+        "title": "Preuve",
+        "body": "Certificat de Portée Vérifiée délivré."
+      }
+    ]
+  },
+  "verification": {
+    "kicker": "Le protocole de vérification",
+    "h1": "La vérification, conçue — pas approximative.",
+    "callouts": [
+      "Authenticité des abonnés",
+      "Cohérence de l'engagement",
+      "Distribution géographique",
+      "Qualité des commentaires (NLP Darija)",
+      "Historique de publication",
+      "Scan de conflit concurrent 90 jours"
+    ],
+    "body": "Shabaka — notre moteur de vérification — extrait les données directement depuis l'API Instagram Graph et l'API TikTok Business, autorisées par le créateur, sans scraping. L'analyse de sentiment en darija native détecte les pools de commentaires bots et les audiences géographiquement incompatibles que les outils de fraude anglophones manquent.",
+    "disclosure": "Les objectifs d'engagement sont spécifiques à chaque niveau — un créateur Local (5K–15K) et un créateur Premium Voice (200K–500K) sont évalués selon des critères différents et communiqués. L'engagement baisse naturellement à mesure que l'audience augmente."
+  },
+  "registry": {
+    "kicker": "Le Registre",
+    "h1": "Chaque chiffre, traçable. Chaque dirham, comptabilisé.",
+    "body": "Pas de PDF en fin de mois. Le Registre se met à jour en direct — chaque métrique traçable jusqu'à son appel API source, chaque statut de campagne visible avant même que vous le demandiez.",
+    "cta": "Demander l'accès au Registre"
+  },
+  "compliance": {
+    "kicker": "Juridique & conformité",
+    "h1": "Conçu pour le droit marocain, pas autour de lui.",
+    "clauses": [
+      {
+        "ref": "§4.1",
+        "title": "Protection des données",
+        "body": "Aligné sur la loi CNDP 09-08, examiné par un conseil marocain qualifié."
+      },
+      {
+        "ref": "§4.2",
+        "title": "Langue des contrats",
+        "body": "Arabe (Fusha) et français — les langues reconnues dans la pratique commerciale marocaine."
+      },
+      {
+        "ref": "§4.3",
+        "title": "Protection des paiements",
+        "body": "Le versement au créateur est débloqué uniquement sur confirmation de publication vérifiée."
+      },
+      {
+        "ref": "§4.4",
+        "title": "Scan des conflits",
+        "body": "Vérification rétroactive sur 90 jours contre la promotion concurrente."
+      },
+      {
+        "ref": "§4.5",
+        "title": "Facturation",
+        "body": "Bon de commande (Net 30) et virement bancaire (RIB) acceptés."
+      }
+    ]
+  },
+  "pricing": {
+    "kicker": "Les quatre niveaux + le Contrat permanent",
+    "h1": "Tarifé comme une infrastructure. Parce que c'en est une.",
+    "tiers": [
+      {
+        "id": "t01",
+        "tag": "Niveau 01",
+        "name": "Pilote Local",
+        "tagline": "Une ville. La preuve avant de développer.",
+        "price": "6 499",
+        "currency": "MAD",
+        "duration": "Campagne unique · 2,5 semaines",
+        "reach": "45K–75K",
+        "er": "4,8–6,5%",
+        "fleet": "4 créateurs (3 Local + 1 City)",
+        "platform": "Instagram · TikTok+IG Sync +29%",
+        "inclusions": [
+          "Gestion pilote complète",
+          "Protection de paiement conditionnelle à la livraison",
+          "Accès au Registre en direct",
+          "Résumé export exécutif"
+        ],
+        "cta": "Réserver le Pilote Local",
+        "accent": "default",
+        "badge": null
+      },
+      {
+        "id": "t02",
+        "tag": "Niveau 02",
+        "name": "Expansion Régionale",
+        "tagline": "Le moteur de croissance Casablanca–Rabat.",
+        "price": "14 999",
+        "currency": "MAD",
+        "duration": "Campagne unique · 3,5 semaines",
+        "reach": "120K–180K",
+        "er": "3,2–5,1%",
+        "fleet": "5 créateurs (2 Local + 2 City + 1 Regional)",
+        "platform": "Instagram · TikTok+IG Sync +29%",
+        "inclusions": [
+          "Gestion de campagne complète",
+          "Versements conditionnels à la livraison",
+          "Accès au Registre en direct"
+        ],
+        "cta": "Réserver l'Expansion Régionale",
+        "accent": "default",
+        "badge": "Le plus demandé"
+      },
+      {
+        "id": "t03",
+        "tag": "Niveau 03",
+        "name": "Couverture Multi-Villes",
+        "tagline": "Cinq villes. Six créateurs.",
+        "price": "28 500",
+        "currency": "MAD",
+        "duration": "Campagne unique · 4–5 semaines",
+        "reach": "280K–420K",
+        "er": "2,2–4,0%",
+        "fleet": "6 créateurs (2 City + 3 Regional + 1 National)",
+        "platform": "Instagram · TikTok+IG Sync +29%",
+        "inclusions": [
+          "Équipe de compte dédiée",
+          "Vérification de livraison prioritaire"
+        ],
+        "cta": "Réserver la Couverture Multi-Villes",
+        "accent": "default",
+        "badge": null
+      },
+      {
+        "id": "t04",
+        "tag": "Niveau 04",
+        "name": "Cadre Entreprise",
+        "tagline": "Campagnes nationales à portée personnalisée.",
+        "price": "50 000+",
+        "currency": "MAD",
+        "duration": "Portée personnalisée · 5–7 semaines",
+        "reach": "500K–750K",
+        "er": "1,2–2,5%",
+        "fleet": "Flotte National + Premium Voice sur mesure",
+        "platform": "Toutes plateformes",
+        "inclusions": [
+          "Stratège dédié",
+          "Cadence de reporting personnalisée",
+          "Exports niveau direction"
+        ],
+        "cta": "Demander une portée Entreprise",
+        "accent": "brass",
+        "badge": null
+      }
+    ],
+    "retainer": {
+      "name": "Le Contrat permanent",
+      "subtitle": "Programme de Présence Continue",
+      "tagline": "Ne reconstruisez pas à chaque saison.",
+      "price": "Défini après appel de cadrage",
+      "inclusions": [
+        "Planification saisonnière du calendrier",
+        "Équipe de compte dédiée",
+        "Banc de créateurs pré-vérifiés",
+        "Resets stratégiques trimestriels"
+      ],
+      "cta": "Demander un appel de cadrage"
+    },
+    "footnote": "§7.1 Ajustement tarifaire — Les tarifs reflètent les conditions actuelles du marché et peuvent s'ajuster selon la demande saisonnière, la spécialisation de niche ou l'amplification de plateforme (+29% TikTok/IG Sync). Les tarifs sont fixés à la signature du contrat. Bon de commande (Net 30) et virement bancaire (RIB) acceptés."
+  },
+  "creatorEquity": {
+    "kicker": "Article V — le côté offre",
+    "quote": "Une couche de confiance ne fonctionne que si les deux côtés lui font confiance. Les créateurs reçoivent un paiement rapide et garanti à la livraison vérifiée, et une protection contre les dépassements de périmètre non rémunérés — parce que le standard doit tenir dans les deux sens."
+  },
+  "caseFiles": {
+    "kicker": "Dossiers",
+    "h1": "Résultats vérifiés, scellés pour l'instant.",
+    "body": "Les données de performance complètes de notre cohorte pilote sont sous NDA jusqu'à la fin de l'examen de publication. Ce qui est montré ici est réel et expurgé — disponible dans son intégralité pour les marques qualifiées lors d'un appel de cadrage.",
+    "files": [
+      {
+        "sector": "Alimentation et boissons grand public",
+        "region": "Casablanca",
+        "tier": "Niveau 02 — Expansion Régionale",
+        "fileNo": "CF-2024-001"
+      },
+      {
+        "sector": "Mode et prêt-à-porter",
+        "region": "Rabat · Casablanca",
+        "tier": "Niveau 03 — Couverture Multi-Villes",
+        "fileNo": "CF-2024-002"
+      },
+      {
+        "sector": "Beauté et soins personnels",
+        "region": "Marrakech",
+        "tier": "Niveau 01 — Pilote Local",
+        "fileNo": "CF-2024-003"
+      }
+    ]
+  },
+  "faq": {
+    "items": [
+      {
+        "q": "Est-ce une place de marché où nous choisissons nous-mêmes les créateurs ?",
+        "a": "Non — VibeMatch est entièrement géré. Vous soumettez un brief ; notre équipe gère chaque décision créateur, négociation et contrat. Vous ne négociez jamais directement avec un créateur."
+      },
+      {
+        "q": "Que se passe-t-il si la portée livrée est inférieure à l'estimation ?",
+        "a": "Signalé en direct dans le Registre, traité avec votre équipe de compte avant la clôture de la campagne. Les paiements conditionnels à la livraison vous protègent."
+      },
+      {
+        "q": "Comment vérifiez-vous sans scraping ?",
+        "a": "Accès API autorisé par le créateur uniquement — Instagram Graph API et TikTok Business API, authentifiés via OAuth. Jamais par scraping, jamais autodéclaré."
+      },
+      {
+        "q": "Pouvez-vous garantir des ventes, pas seulement de la portée ?",
+        "a": "Uniquement si cela est défini comme un engagement basé sur la performance. Sinon, nous rapportons de manière transparente sur la portée et l'engagement vérifiés — sans promettre des résultats que nous ne contrôlons pas."
+      },
+      {
+        "q": "Que se passe-t-il si un créateur échoue à la vérification en cours de campagne ?",
+        "a": "Signalé immédiatement et remplacé depuis le banc pré-vérifié sans coût supplémentaire. Le Registre enregistre la substitution et la raison."
+      }
+    ]
+  },
+  "closing": {
+    "manifesto": "Morocco's influencer economy runs on trust nobody can verify. We didn't build another place to browse creators. We built the layer underneath one — the verification, the contract, the record. So that when a brand pays for reach, reach is what they get. This isn't a platform. It's a standard.",
+    "h1": "Réservez votre audit. Voyez ce qui se cache vraiment derrière les chiffres.",
+    "body": "Un seul appel. Nous examinons vos trois dernières campagnes et vous montrons ce que la vérification aurait détecté — sans engagement.",
+    "cta": "Réserver votre audit",
+    "micro": "Réponse dans un délai d'un jour ouvrable · Pas de WhatsApp requis"
+  },
+  "footer": {
+    "tagline": "Nous vérifions. Vous convertissez.",
+    "legal": "VibeMatch SARL — Casablanca, Maroc",
+    "cndp": "Pratiques de données conformes à la loi CNDP 09-08",
+    "contact": "hello@vibematch.ma",
+    "links": ["Comment ça marche", "Tarifs", "Dossiers", "FAQ"],
+    "copyright": "© 2024 VibeMatch. Tous droits réservés."
+  }
+}

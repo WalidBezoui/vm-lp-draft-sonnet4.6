@@ -1,0 +1,296 @@
+{
+  "nav": {
+    "cta": "Book Your Audit",
+    "lang": "FR"
+  },
+  "hero": {
+    "kicker": "Morocco's verified influencer registry",
+    "headline1": "Stop paying for followers.",
+    "headline2": "Start paying for proof.",
+    "subhead": "VibeMatch is a fully managed influencer service for Moroccan brands. We vet every creator, contract every deal in Arabic and French, and track every campaign live in the Registry — denominated in MAD.",
+    "cta_primary": "Book Your Audit",
+    "cta_secondary": "See how verification works",
+    "footnote": "Pilot Cohort — Casablanca · Rabat · Marrakech"
+  },
+  "problem": {
+    "kicker": "Case File No. 001",
+    "h1": "Morocco's most active influencer economy still runs on screenshots.",
+    "body": "Brands negotiate over WhatsApp, wire money upfront, and hope for a cropped screenshot as proof. No contract, no verification, no recourse if the numbers were inflated. It's not a Morocco-only problem — it's a documented, measurable global cost.",
+    "evidence": [
+      {
+        "stat": "$1.3B lost annually to influencer fraud",
+        "source": "CHEQ / University of Baltimore, 2019",
+        "methodology": "Meta-analysis of disclosed fraud detection data across 6,000+ campaigns. Extrapolated global cost using CPM-adjusted impression data.",
+        "sampleSize": "6,000+ campaigns",
+        "sourceUrl": "https://cheq.ai/resources/bot-fraud-report/"
+      },
+      {
+        "stat": "Engagement benchmarks vary significantly by follower tier",
+        "source": "HypeAuditor / Social Insider / Rival IQ",
+        "methodology": "Cross-platform aggregate of published 2022–2024 engagement rate studies. Local creator benchmarks (5K–15K) average 4–8%; Premium Voice (200K–500K) average 1–2.5%.",
+        "sampleSize": "Annual industry benchmark reports",
+        "sourceUrl": "https://hypeauditor.com/blog/instagram-engagement-rate-benchmarks/"
+      },
+      {
+        "stat": "Verified social penetration data — Morocco digital landscape",
+        "source": "DataReportal, Digital Morocco",
+        "methodology": "January 2024 annual country report. Instagram MAU Morocco: 11.5M. TikTok penetration rising, highest in 18–34 cohort.",
+        "sampleSize": "National population data, 2024",
+        "sourceUrl": "https://datareportal.com/reports/digital-2024-morocco"
+      }
+    ]
+  },
+  "mechanism": {
+    "kicker": "How a campaign is built",
+    "steps": [
+      {
+        "n": "01",
+        "title": "Brief Intake",
+        "body": "Your raw ask, translated into a structured brief aligned to Morocco's retail calendar."
+      },
+      {
+        "n": "02",
+        "title": "Verification",
+        "body": "Every creator screened through Shabaka: fraud detection, API telemetry, conflict scan."
+      },
+      {
+        "n": "03",
+        "title": "Contracting",
+        "body": "Budget calibrated, bilingual (Arabic/French) contracts signed."
+      },
+      {
+        "n": "04",
+        "title": "Live Tracking",
+        "body": "Real-time MAD ROI and verified reach, visible in the Registry."
+      },
+      {
+        "n": "05",
+        "title": "Proof",
+        "body": "Certificate of Verified Reach issued."
+      }
+    ]
+  },
+  "verification": {
+    "kicker": "The verification protocol",
+    "h1": "Verification, engineered — not eyeballed.",
+    "callouts": [
+      "Follower authenticity",
+      "Engagement consistency",
+      "Geographic distribution",
+      "Comment quality (Darija NLP)",
+      "Posting history",
+      "90-day competitor conflict scan"
+    ],
+    "body": "Shabaka — our verification engine — pulls data directly from Instagram Graph API and TikTok Business API, authorized by the creator, never scraped. Darija-native sentiment analysis flags bot comment pools and geo-mismatched audiences that English-only fraud tools miss.",
+    "disclosure": "Engagement targets are band-specific — a Local creator (5K–15K) and a Premium Voice creator (200K–500K) are held to different, disclosed benchmarks. Engagement naturally falls as audience size rises."
+  },
+  "registry": {
+    "kicker": "The Registry",
+    "h1": "Every number, traceable. Every dirham, accounted for.",
+    "body": "No PDF at the end of the month. The Registry updates live — every metric traceable to its source API call, every campaign status visible before you ask.",
+    "cta": "Request Registry access"
+  },
+  "compliance": {
+    "kicker": "Legal & compliance",
+    "h1": "Built for Moroccan law, not around it.",
+    "clauses": [
+      {
+        "ref": "§4.1",
+        "title": "Data Protection",
+        "body": "Aligned with CNDP Law 09-08, reviewed by qualified Moroccan counsel."
+      },
+      {
+        "ref": "§4.2",
+        "title": "Contract Language",
+        "body": "Arabic (Fusha) and French — the languages recognized in Moroccan commercial practice."
+      },
+      {
+        "ref": "§4.3",
+        "title": "Payment Protection",
+        "body": "Creator payout unlocked only on verified live-post confirmation."
+      },
+      {
+        "ref": "§4.4",
+        "title": "Conflict Scanning",
+        "body": "90-day retroactive check against competitor promotion."
+      },
+      {
+        "ref": "§4.5",
+        "title": "Invoicing",
+        "body": "PO (Net 30) and bank wire (RIB) accepted."
+      }
+    ]
+  },
+  "pricing": {
+    "kicker": "The four tiers + the Standing Retainer",
+    "h1": "Priced like infrastructure. Because it is.",
+    "tiers": [
+      {
+        "id": "t01",
+        "tag": "Tier 01",
+        "name": "Local Pilot",
+        "tagline": "One city. Proof before you scale.",
+        "price": "6,499",
+        "currency": "MAD",
+        "duration": "Single campaign · 2.5 weeks",
+        "reach": "45K–75K",
+        "er": "4.8–6.5%",
+        "fleet": "4 creators (3 Local + 1 City)",
+        "platform": "Instagram · TikTok+IG Sync +29%",
+        "inclusions": [
+          "Full-service pilot management",
+          "Delivery-gated payment protection",
+          "Live Registry access",
+          "Executive-export summary"
+        ],
+        "cta": "Book Local Pilot",
+        "accent": "default",
+        "badge": null
+      },
+      {
+        "id": "t02",
+        "tag": "Tier 02",
+        "name": "Regional Expansion",
+        "tagline": "The Casablanca–Rabat growth engine.",
+        "price": "14,999",
+        "currency": "MAD",
+        "duration": "Single campaign · 3.5 weeks",
+        "reach": "120K–180K",
+        "er": "3.2–5.1%",
+        "fleet": "5 creators (2 Local + 2 City + 1 Regional)",
+        "platform": "Instagram · TikTok+IG Sync +29%",
+        "inclusions": [
+          "Full campaign management",
+          "Delivery-gated payouts",
+          "Live Registry access"
+        ],
+        "cta": "Book Regional Expansion",
+        "accent": "default",
+        "badge": "Most Requested"
+      },
+      {
+        "id": "t03",
+        "tag": "Tier 03",
+        "name": "Multi-City Coverage",
+        "tagline": "Five cities. Six creators.",
+        "price": "28,500",
+        "currency": "MAD",
+        "duration": "Single campaign · 4–5 weeks",
+        "reach": "280K–420K",
+        "er": "2.2–4.0%",
+        "fleet": "6 creators (2 City + 3 Regional + 1 National)",
+        "platform": "Instagram · TikTok+IG Sync +29%",
+        "inclusions": [
+          "Dedicated account team",
+          "Priority delivery verification"
+        ],
+        "cta": "Book Multi-City Coverage",
+        "accent": "default",
+        "badge": null
+      },
+      {
+        "id": "t04",
+        "tag": "Tier 04",
+        "name": "Enterprise Framework",
+        "tagline": "Custom-scoped national campaigns.",
+        "price": "50,000+",
+        "currency": "MAD",
+        "duration": "Custom scope · 5–7 weeks",
+        "reach": "500K–750K",
+        "er": "1.2–2.5%",
+        "fleet": "Custom National + Premium Voice fleet",
+        "platform": "All platforms",
+        "inclusions": [
+          "Dedicated strategist",
+          "Custom reporting cadence",
+          "Board-level exports"
+        ],
+        "cta": "Request Enterprise Scope",
+        "accent": "brass",
+        "badge": null
+      }
+    ],
+    "retainer": {
+      "name": "The Standing Retainer",
+      "subtitle": "Continuous Presence Program",
+      "tagline": "Don't rebuild every season.",
+      "price": "Scoped per call",
+      "inclusions": [
+        "Seasonal calendar planning",
+        "Dedicated account team",
+        "Pre-vetted creator bench",
+        "Quarterly strategy resets"
+      ],
+      "cta": "Request a Scoping Call"
+    },
+    "footnote": "§7.1 Rate Adjustment — Rates reflect current market conditions and may adjust for seasonal demand, niche specialization, or platform amplification (+29% TikTok/IG Sync). Rates lock at contract signature. PO (Net 30) and bank wire (RIB) accepted."
+  },
+  "creatorEquity": {
+    "kicker": "Article V — the supply side",
+    "quote": "A trust layer only works if both sides trust it. Creators get fast, guaranteed payment on verified delivery and protection from unpaid scope creep — because the standard has to hold in both directions."
+  },
+  "caseFiles": {
+    "kicker": "Case files",
+    "h1": "Verified results, sealed for now.",
+    "body": "Our pilot cohort's full performance data is under NDA until publication review is complete. What's shown here is real and redacted — available in full to qualified brands during a scoping call.",
+    "files": [
+      {
+        "sector": "Consumer Food & Beverage",
+        "region": "Casablanca",
+        "tier": "Tier 02 — Regional Expansion",
+        "fileNo": "CF-2024-001"
+      },
+      {
+        "sector": "Fashion & Ready-to-Wear",
+        "region": "Rabat · Casablanca",
+        "tier": "Tier 03 — Multi-City Coverage",
+        "fileNo": "CF-2024-002"
+      },
+      {
+        "sector": "Beauty & Personal Care",
+        "region": "Marrakech",
+        "tier": "Tier 01 — Local Pilot",
+        "fileNo": "CF-2024-003"
+      }
+    ]
+  },
+  "faq": {
+    "items": [
+      {
+        "q": "Is this a marketplace where we pick creators ourselves?",
+        "a": "No — VibeMatch is fully managed. You submit a brief; our team handles every creator decision, negotiation, and contract. You never negotiate directly with a creator."
+      },
+      {
+        "q": "What if delivered reach falls below estimate?",
+        "a": "Flagged live in the Registry, addressed with your account team before the campaign closes. Delivery-gated payments mean you're not exposed upfront."
+      },
+      {
+        "q": "How do you verify without scraping?",
+        "a": "Creator-authorized API access only — Instagram Graph API and TikTok Business API, authenticated via OAuth. Never scraped, never self-reported."
+      },
+      {
+        "q": "Can you guarantee sales, not just reach?",
+        "a": "Only if scoped as a performance-based engagement. Otherwise we report transparently on verified reach and engagement — we never promise outcomes we don't control."
+      },
+      {
+        "q": "What if a creator fails verification mid-campaign?",
+        "a": "Flagged immediately and replaced from the pre-vetted bench at no extra cost. The Registry records the substitution and the reason."
+      }
+    ]
+  },
+  "closing": {
+    "manifesto": "Morocco's influencer economy runs on trust nobody can verify. We didn't build another place to browse creators. We built the layer underneath one — the verification, the contract, the record. So that when a brand pays for reach, reach is what they get. This isn't a platform. It's a standard.",
+    "h1": "Book your audit. See what's actually behind the numbers.",
+    "body": "One call. We review your last three campaigns and show you what verification would have caught — no obligation.",
+    "cta": "Book Your Audit",
+    "micro": "Response within 1 business day · No WhatsApp required"
+  },
+  "footer": {
+    "tagline": "We verify. You convert.",
+    "legal": "VibeMatch SARL — Casablanca, Morocco",
+    "cndp": "Data practices aligned with CNDP Law 09-08",
+    "contact": "hello@vibematch.ma",
+    "links": ["How it Works", "Pricing", "Case Files", "FAQ"],
+    "copyright": "© 2024 VibeMatch. All rights reserved."
+  }
+}
